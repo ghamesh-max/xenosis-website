@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --color-brand-red: #ea1d24;
+  --color-brand-red-hover: #d0151c;
+  --color-brand-red-dark: #b31016;
+  --color-charcoal-950: #0a0b0d;
+  --color-charcoal-900: #0e0f13;
+  --color-charcoal-850: #13151a;
+  --color-charcoal-800: #191b22;
+  --color-charcoal-700: #242731;
+  --color-charcoal-600: #333745;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    background-color: #0e0f13;
+    color: #f3f4f6;
+  }
+
+  body {
+    background-color: #0e0f13;
+    color: #f3f4f6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #ea1d24;
+    color: #ffffff;
+  }
+}
+
+/* Accessible focus styling */
+:focus-visible {
+  outline: 2px solid #ea1d24;
+  outline-offset: 2px;
+}
+
+/* Subtle transitions for buttons and cards */
+.subtle-lift {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.subtle-lift:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .subtle-lift:hover {
+    transform: none !important;
+  }
+}

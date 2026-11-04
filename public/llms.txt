@@ -1,0 +1,27 @@
+# Xenosis IT Solutions
+
+> Engineering Excellence, Every Solution, Every Time.
+
+Xenosis IT Solutions is an established software engineering and IT solutions firm based in India, registered and verified under the Government of India's MSME Udyam initiative.
+
+## Core Capabilities & Services
+
+1. **AI-Based Web Applications**: Full-stack web applications integrated with production machine learning models, retrieval-augmented systems, and scalable backend architectures.
+2. **AEO & SEO Optimization**: Engine optimization designed for traditional search (Google) and Answer Engine Optimization (AEO) to be cited accurately by generative search models (ChatGPT, Gemini, Perplexity).
+3. **Android & iOS Mobile Apps**: Native and cross-platform mobile engineering with performant UX and end-to-end device integration.
+4. **Agentic AI Development**: Autonomous and semi-autonomous AI agents that execute structured, multi-step business workflows, integrations, and data operations reliably.
+5. **Development to Deployment**: Complete lifecycle execution including CI/CD pipelines, cloud infrastructure setup, Google Play Store publishing, and Apple App Store compliance and launch.
+6. **Career Guidance, Workshops, Training & Certifications**: Hands-on technical workshops, industry certifications, and structured career guidance for students, graduates, and early-career software professionals.
+
+## Engineering Process
+
+- **Phase 1: Understand**: Technical scope definition, system architecture planning, feasibility evaluation, and data requirements.
+- **Phase 2: Design**: Clean UI/UX systems, API contract definition, component hierarchy, and database schemas.
+- **Phase 3: Build**: Modular implementation, automated testing, security checks, and code reviews.
+- **Phase 4: Launch & Support**: Cloud hosting deployment, Play Store / App Store release management, observability monitoring, and post-launch maintenance.
+
+## Verification & Credentials
+
+- **Registration**: MSME Registered & Udyam Verified Enterprise (Government of India)
+- **Email**: info@xenosis.in
+- **Website**: https://xenosis.in
