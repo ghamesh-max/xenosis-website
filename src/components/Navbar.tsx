@@ -1,13 +1,60 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Menu, X, ChevronDown } from 'lucide-react';
+import { servicesData } from '../data/servicesData';
+import { ROUTE_PATHS, isNavItemActive } from '../utils/router';
 
 interface NavbarProps {
+  currentPath: string;
+  onNavigate: (to: string) => void;
   onOpenConsultation: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenConsultation }) => {
+export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenConsultation }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const isDropdownOpenRef = useRef(false);
+  const hoverOpenedAtRef = useRef<number>(0);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const setDropdownOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === 'function' ? next(isDropdownOpenRef.current) : next;
+    isDropdownOpenRef.current = resolved;
+    setServicesDropdownOpen(resolved);
+  };
+
+  const openDropdownViaHover = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (!isDropdownOpenRef.current) {
+      hoverOpenedAtRef.current = Date.now();
+      setDropdownOpen(true);
+    }
+  };
+
+  const scheduleCloseDropdown = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      setDropdownOpen(false);
+      hoverOpenedAtRef.current = 0;
+    }, 120);
+  };
+
+  const handleServicesButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    // If hover just opened the menu right before click, keep it open rather than immediately toggling shut
+    if (e.detail > 0 && isDropdownOpenRef.current && Date.now() - hoverOpenedAtRef.current < 450) {
+      hoverOpenedAtRef.current = 0;
+      return;
+    }
+    hoverOpenedAtRef.current = 0;
+    setDropdownOpen((prev) => !prev);
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -17,27 +64,62 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenConsultation }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { label: 'Services', href: '#services' },
-    { label: 'Process', href: '#process' },
-    { label: 'Training', href: '#training' },
-    { label: 'About', href: '#about' },
-    { label: 'Contact', href: '#contact' },
-  ];
+  // Close desktop dropdown on outside click or Escape key
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false);
+        hoverOpenedAtRef.current = 0;
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDropdownOpen(false);
+        hoverOpenedAtRef.current = 0;
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, to: string) => {
+    e.preventDefault();
+    setDropdownOpen(false);
+    hoverOpenedAtRef.current = 0;
+    setMobileMenuOpen(false);
+    onNavigate(to);
+  };
+
+  const homeActive = isNavItemActive(currentPath, 'home');
+  const servicesActive = isNavItemActive(currentPath, 'services');
+
+  /*
+  // Held for future re-enablement:
+  const trainingNavLink = { label: 'Training', href: '/#training' };
+  */
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
         isScrolled
           ? 'bg-[#0e0f13]/95 backdrop-blur-md border-b border-[#232630]'
-          : 'bg-[#0e0f13]/80 backdrop-blur-sm border-b border-transparent'
+          : 'bg-[#0e0f13]/85 backdrop-blur-sm border-b border-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-8 h-20">
           {/* Zone 1: Official Logo & Brand Name */}
           <a
-            href="#"
+            href={ROUTE_PATHS.HOME}
+            onClick={(e) => handleLinkClick(e, ROUTE_PATHS.HOME)}
             className="flex items-center gap-3 shrink-0 focus-visible:rounded"
             aria-label="Xenosis IT Solutions - Home"
           >
@@ -54,26 +136,127 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenConsultation }) => {
             </div>
           </a>
 
-          {/* Zone 2: Primary Nav Links */}
+          {/* Zone 2: Primary Nav Links (Home, Services dropdown, About, Contact) */}
           <nav
             className="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-300"
             aria-label="Desktop Navigation"
           >
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="hover:text-white transition-colors duration-150 whitespace-nowrap py-1 relative group"
+            <a
+              href={ROUTE_PATHS.HOME}
+              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.HOME)}
+              aria-current={homeActive ? 'page' : undefined}
+              className={`hover:text-white transition-colors duration-150 whitespace-nowrap py-1 relative group ${
+                homeActive ? 'text-white' : ''
+              }`}
+            >
+              Home
+              <span
+                className={`absolute bottom-0 left-0 h-[2px] bg-[#ea1d24] transition-all duration-200 ${
+                  homeActive ? 'w-full' : 'w-0 group-hover:w-full'
+                }`}
+              />
+            </a>
+
+            {/* Services Dropdown */}
+            <div
+              ref={dropdownRef}
+              className="relative"
+              onMouseEnter={openDropdownViaHover}
+              onMouseLeave={scheduleCloseDropdown}
+            >
+              <button
+                type="button"
+                onClick={handleServicesButtonClick}
+                aria-expanded={servicesDropdownOpen}
+                aria-haspopup="true"
+                className={`inline-flex items-center gap-1 hover:text-white transition-colors duration-150 whitespace-nowrap py-1 relative group cursor-pointer ${
+                  servicesActive ? 'text-white' : ''
+                }`}
               >
-                {link.label}
-                <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#ea1d24] transition-all duration-200 group-hover:w-full" />
-              </a>
-            ))}
+                <span>Services</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-150 ${
+                    servicesDropdownOpen ? 'rotate-180 text-[#ea1d24]' : ''
+                  }`}
+                />
+                <span
+                  className={`absolute bottom-0 left-0 h-[2px] bg-[#ea1d24] transition-all duration-200 ${
+                    servicesActive ? 'w-full' : 'w-0 group-hover:w-full'
+                  }`}
+                />
+              </button>
+
+              {servicesDropdownOpen && (
+                <div className="absolute left-0 top-full pt-2 w-72 z-50">
+                  <div
+                    className="bg-[#14161e] border border-[#262a37] rounded-xl shadow-2xl py-2"
+                    role="menu"
+                    aria-label="Services Menu"
+                  >
+                    {servicesData.map((svc) => {
+                      const isCurrent = currentPath === svc.route;
+                      return (
+                        <a
+                          key={svc.slug}
+                          href={svc.route}
+                          role="menuitem"
+                          onClick={(e) => handleLinkClick(e, svc.route)}
+                          aria-current={isCurrent ? 'page' : undefined}
+                          className={`block px-4 py-2.5 text-sm transition-colors ${
+                            isCurrent
+                              ? 'bg-[#1c1f2b] text-white font-semibold border-l-2 border-[#ea1d24]'
+                              : 'text-neutral-300 hover:bg-[#1a1d27] hover:text-white'
+                          }`}
+                        >
+                          {svc.navLabel}
+                        </a>
+                      );
+                    })}
+                    <div className="mt-1 pt-1 border-t border-[#232733]">
+                      <a
+                        href="/#services"
+                        role="menuitem"
+                        onClick={(e) => handleLinkClick(e, '/#services')}
+                        className="block px-4 py-2 text-xs font-medium text-[#ea1d24] hover:text-white hover:bg-[#1a1d27] transition-colors"
+                      >
+                        All Services Overview →
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/*
+            // Held for future re-enablement:
+            <a href="/#training" className="hover:text-white transition-colors duration-150 whitespace-nowrap py-1">
+              Training
+            </a>
+            */}
+
+            <a
+              href="/#about"
+              onClick={(e) => handleLinkClick(e, '/#about')}
+              className="hover:text-white transition-colors duration-150 whitespace-nowrap py-1 relative group"
+            >
+              About
+              <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#ea1d24] transition-all duration-200 group-hover:w-full" />
+            </a>
+
+            <a
+              href="/#contact"
+              onClick={(e) => handleLinkClick(e, '/#contact')}
+              className="hover:text-white transition-colors duration-150 whitespace-nowrap py-1 relative group"
+            >
+              Contact
+              <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#ea1d24] transition-all duration-200 group-hover:w-full" />
+            </a>
           </nav>
 
           {/* Zone 3: 1 Primary Action */}
           <div className="hidden md:flex items-center gap-4 shrink-0">
             <button
+              type="button"
               onClick={onOpenConsultation}
               className="px-5 py-2.5 text-xs font-semibold tracking-wide text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-sm subtle-lift cursor-pointer"
             >
@@ -84,6 +267,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenConsultation }) => {
           {/* Mobile Menu Trigger */}
           <div className="flex md:hidden items-center gap-2">
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 text-neutral-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ea1d24] rounded-lg"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -98,20 +282,77 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenConsultation }) => {
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-[#232630] bg-[#13151a] px-4 pt-3 pb-6 space-y-4">
-          <nav className="flex flex-col space-y-3" aria-label="Mobile Navigation">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-base font-medium text-neutral-200 hover:text-[#ea1d24] py-1.5 transition-colors"
+          <nav className="flex flex-col space-y-2" aria-label="Mobile Navigation">
+            <a
+              href={ROUTE_PATHS.HOME}
+              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.HOME)}
+              className={`text-base font-medium py-1.5 transition-colors ${
+                homeActive ? 'text-[#ea1d24]' : 'text-neutral-200 hover:text-[#ea1d24]'
+              }`}
+            >
+              Home
+            </a>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => setMobileServicesOpen((prev) => !prev)}
+                aria-expanded={mobileServicesOpen}
+                className={`w-full flex items-center justify-between text-base font-medium py-1.5 transition-colors ${
+                  servicesActive ? 'text-[#ea1d24]' : 'text-neutral-200 hover:text-[#ea1d24]'
+                }`}
               >
-                {link.label}
-              </a>
-            ))}
+                <span>Services</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${mobileServicesOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+              {mobileServicesOpen && (
+                <div className="pl-3 mt-1 space-y-1.5 border-l border-[#262a37]">
+                  {servicesData.map((svc) => (
+                    <a
+                      key={svc.slug}
+                      href={svc.route}
+                      onClick={(e) => handleLinkClick(e, svc.route)}
+                      className={`block py-1 text-sm transition-colors ${
+                        currentPath === svc.route
+                          ? 'text-[#ea1d24] font-semibold'
+                          : 'text-neutral-300 hover:text-white'
+                      }`}
+                    >
+                      {svc.navLabel}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/*
+            // Held for future re-enablement:
+            <a href="/#training" className="text-base font-medium text-neutral-200 hover:text-[#ea1d24] py-1.5">
+              Training
+            </a>
+            */}
+
+            <a
+              href="/#about"
+              onClick={(e) => handleLinkClick(e, '/#about')}
+              className="text-base font-medium text-neutral-200 hover:text-[#ea1d24] py-1.5 transition-colors"
+            >
+              About
+            </a>
+            <a
+              href="/#contact"
+              onClick={(e) => handleLinkClick(e, '/#contact')}
+              className="text-base font-medium text-neutral-200 hover:text-[#ea1d24] py-1.5 transition-colors"
+            >
+              Contact
+            </a>
           </nav>
+
           <div className="pt-2 border-t border-[#232630]">
             <button
+              type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenConsultation();

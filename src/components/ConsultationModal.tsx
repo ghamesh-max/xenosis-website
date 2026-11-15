@@ -11,7 +11,7 @@ interface ConsultationModalProps {
 export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   isOpen,
   onClose,
-  defaultProjectType = 'AI-Based Web Applications',
+  defaultProjectType = 'AI Web Applications',
 }) => {
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
@@ -57,12 +57,13 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   };
 
   const projectOptions = [
-    'AI-Based Web Applications',
-    'AEO & SEO Optimization',
-    'Android & iOS Mobile Apps',
+    'AI Web Applications',
+    'AEO & SEO',
+    'Mobile App Development',
     'Agentic AI Development',
-    'Development to Deployment & Store Publishing',
-    'Career Guidance, Workshops, Training & Certifications',
+    'Development to Deployment',
+    // Held for future re-enablement:
+    // 'Career Guidance, Workshops, Training & Certifications',
     'General Consultation',
   ];
 

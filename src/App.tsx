@@ -3,39 +3,93 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { Process } from './components/Process';
-import { Training } from './components/Training';
+// Held for future re-enablement:
+// import { Training } from './components/Training';
 import { WhyXenosis } from './components/WhyXenosis';
 import { Recognition } from './components/Recognition';
 import { FAQ } from './components/FAQ';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { ConsultationModal } from './components/ConsultationModal';
+import { ServiceDetailPage } from './components/ServiceDetailPage';
+import { TermsAndConditionsPage } from './components/TermsAndConditionsPage';
+import { NotFoundPage } from './components/NotFoundPage';
+import { matchRoute, normalizePath } from './utils/router';
+import { getServiceBySlug } from './data/servicesData';
+import { applyDocumentSEO } from './utils/seo';
 
 export default function App() {
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/'
+  );
   const [isConsultationOpen, setIsConsultationOpen] = useState(false);
-  const [selectedProjectType, setSelectedProjectType] = useState('AI-Based Web Applications');
+  const [selectedProjectType, setSelectedProjectType] = useState('AI Web Applications');
+
+  const route = matchRoute(currentPath);
+
+  // Apply route-specific title, description, canonical, OG/Twitter, robots, and JSON-LD
+  useEffect(() => {
+    applyDocumentSEO(route);
+  }, [route]);
+
+  // Listen for browser back/forward navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      const nextPath = normalizePath(window.location.pathname);
+      setCurrentPath(nextPath);
+      if (!window.location.hash) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigate = useCallback((to: string, serviceTitle?: string) => {
+    if (serviceTitle) {
+      setSelectedProjectType(serviceTitle);
+    }
+
+    const [rawPath, hashPart] = to.split('#');
+    const targetPath = normalizePath(rawPath || '/');
+    const fullUrl = hashPart ? `${targetPath}#${hashPart}` : targetPath;
+
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname + window.location.hash !== fullUrl) {
+        window.history.pushState({}, '', fullUrl);
+      }
+    }
+
+    setCurrentPath(targetPath);
+
+    if (hashPart) {
+      // Wait a tick for Home sections to mount if navigating from an inner page
+      window.setTimeout(() => {
+        const elem = document.getElementById(hashPart);
+        if (elem) {
+          elem.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
 
   const handleStartProject = () => {
-    setSelectedProjectType('AI-Based Web Applications');
+    setSelectedProjectType('AI Web Applications');
     const contactElem = document.getElementById('contact');
     if (contactElem) {
       contactElem.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
-  const handleSelectService = (serviceTitle: string) => {
-    setSelectedProjectType(serviceTitle);
-    const contactElem = document.getElementById('contact');
-    if (contactElem) {
-      contactElem.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
+  /*
+  // Held for future re-enablement:
   const handleEnquireTraining = () => {
     setSelectedProjectType('Career Guidance, Workshops, Training & Certifications');
     const contactElem = document.getElementById('contact');
@@ -43,45 +97,67 @@ export default function App() {
       contactElem.scrollIntoView({ behavior: 'smooth' });
     }
   };
+  */
 
   const handleOpenConsultation = () => {
+    if (route.page === 'service') {
+      setSelectedProjectType(getServiceBySlug(route.slug).title);
+    }
     setIsConsultationOpen(true);
   };
 
   return (
-    <div className="min-h-screen bg-[#0e0f13] text-[#f3f4f6] font-sans antialiased selection:bg-[#ea1d24] selection:text-white">
+    <div className="min-h-screen bg-[#0e0f13] text-[#f3f4f6] font-sans antialiased selection:bg-[#ea1d24] selection:text-white flex flex-col">
       {/* Sticky Navigation Bar */}
-      <Navbar onOpenConsultation={handleOpenConsultation} />
+      <Navbar
+        currentPath={currentPath}
+        onNavigate={navigate}
+        onOpenConsultation={handleOpenConsultation}
+      />
 
       {/* Main Content Area */}
-      <main id="main-content">
-        {/* Hero Section */}
-        <Hero onStartProject={handleStartProject} />
+      <main id="main-content" className="flex-1">
+        {route.page === 'home' && (
+          <>
+            {/* Hero Section */}
+            <Hero onStartProject={handleStartProject} />
 
-        {/* Technical Services Section */}
-        <Services onSelectService={handleSelectService} />
+            {/* Technical Services Section (Short cards linking to dedicated service pages) */}
+            <Services onNavigate={navigate} />
 
-        {/* Engineering Process: Understand -> Design -> Build -> Launch & Support */}
-        <Process />
+            {/* Engineering Process: Understand -> Design -> Build -> Launch & Support */}
+            <Process />
 
-        {/* Training & Certifications */}
-        <Training onEnquireTraining={handleEnquireTraining} />
+            {/*
+            // Held for future re-enablement: Training & Certifications
+            <Training onEnquireTraining={handleEnquireTraining} />
+            */}
 
-        {/* Why Xenosis: Engineering Principles */}
-        <WhyXenosis />
+            {/* Why Xenosis: Engineering Principles */}
+            <WhyXenosis />
 
-        {/* MSME Udyam Verified Recognition & Certificate Placeholder */}
-        <Recognition />
+            {/* MSME Udyam Verified Recognition & Certificate Placeholder */}
+            <Recognition />
 
-        {/* Frequently Asked Questions */}
-        <FAQ />
+            {/* Frequently Asked Questions */}
+            <FAQ />
 
-        {/* Direct Contact Form & Mailto Handlers */}
-        <Contact initialProjectType={selectedProjectType} />
+            {/* Direct Contact Form & Mailto Handlers */}
+            <Contact initialProjectType={selectedProjectType} />
+          </>
+        )}
+
+        {route.page === 'service' && (
+          <ServiceDetailPage service={getServiceBySlug(route.slug)} onNavigate={navigate} />
+        )}
+
+        {route.page === 'terms' && <TermsAndConditionsPage onNavigate={navigate} />}
+
+        {route.page === 'not-found' && <NotFoundPage onNavigate={navigate} />}
       </main>
 
-      {/* Footer */}
-      <Footer />
+      {/* Shared Footer */}
+      <Footer onNavigate={navigate} />
 
       {/* Free Consultation Modal */}
       <ConsultationModal

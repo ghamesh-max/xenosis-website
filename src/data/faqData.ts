@@ -27,6 +27,8 @@ export const faqData: FAQItem[] = [
       'Answer Engine Optimization (AEO) formats your business information and website structure so conversational AI platforms like ChatGPT, Google Gemini, and Perplexity can accurately read and cite you. As user search shifts from blue links to AI answers, AEO ensures your company is referenced directly in generative responses.',
     category: 'Search & Visibility',
   },
+  /*
+  // Held for future re-enablement alongside Training & Certifications
   {
     id: 'faq-4',
     question: 'Do you offer training and certifications?',
@@ -34,6 +36,7 @@ export const faqData: FAQItem[] = [
       'Yes. We conduct hands-on engineering workshops, skill-building bootcamps, and career guidance programs for college students and early-career software developers. Participants work on live codebases, receive technical mentoring from working engineers, and earn verified certificates upon completion.',
     category: 'Training',
   },
+  */
   {
     id: 'faq-5',
     question: 'How do I start a project?',

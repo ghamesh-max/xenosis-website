@@ -4,23 +4,24 @@
 
 Xenosis IT Solutions is an established software engineering and IT solutions firm based in India, registered and verified under the Government of India's MSME Udyam initiative.
 
-## Core Capabilities & Services
+## Pages & Services
 
-1. **AI-Based Web Applications**: Full-stack web applications integrated with production machine learning models, retrieval-augmented systems, and scalable backend architectures.
-2. **AEO & SEO Optimization**: Engine optimization designed for traditional search (Google) and Answer Engine Optimization (AEO) to be cited accurately by generative search models (ChatGPT, Gemini, Perplexity).
-3. **Android & iOS Mobile Apps**: Native and cross-platform mobile engineering with performant UX and end-to-end device integration.
-4. **Agentic AI Development**: Autonomous and semi-autonomous AI agents that execute structured, multi-step business workflows, integrations, and data operations reliably.
-5. **Development to Deployment**: Complete lifecycle execution including CI/CD pipelines, cloud infrastructure setup, Google Play Store publishing, and Apple App Store compliance and launch.
-6. **Career Guidance, Workshops, Training & Certifications**: Hands-on technical workshops, industry certifications, and structured career guidance for students, graduates, and early-career software professionals.
+- [Home](https://xenosis.in/): Overview of Xenosis IT Solutions, our 4-step engineering process, MSME Udyam verification, FAQ, and direct contact.
+- [AI Web Applications](https://xenosis.in/services/ai-web-applications): Custom web applications, customer portals, internal tools, workflow systems, SaaS products, and AI assistants grounded in your own data.
+- [AEO & SEO](https://xenosis.in/services/aeo-seo): Technical SEO audits, page structure and FAQ writing for answer engines, Schema.org markup, sitemap/robots/llms.txt setup, Core Web Vitals, and honest reporting without ranking promises.
+- [Mobile App Development](https://xenosis.in/services/mobile-app-development): Cross-platform Android and iOS apps built with React Native, backend APIs, login/payments/maps/notifications, and Google Play & Apple App Store publishing.
+- [Agentic AI Development](https://xenosis.in/services/agentic-ai-development): Custom AI agents for customer support, document processing, reporting, lead qualification, and internal knowledge—built to start small, keep human approvals, and log everything.
+- [Development to Deployment](https://xenosis.in/services/development-to-deployment): Automated CI/CD pipelines, hosting/domain/SSL setup, QA testing, Play Store and App Store submission, monitoring, backups, and ongoing maintenance.
+- [Terms & Conditions](https://xenosis.in/terms-and-conditions): Plain-language service, intellectual property, confidentiality, and legal terms.
 
 ## Engineering Process
 
-- **Phase 1: Understand**: Technical scope definition, system architecture planning, feasibility evaluation, and data requirements.
-- **Phase 2: Design**: Clean UI/UX systems, API contract definition, component hierarchy, and database schemas.
-- **Phase 3: Build**: Modular implementation, automated testing, security checks, and code reviews.
-- **Phase 4: Launch & Support**: Cloud hosting deployment, Play Store / App Store release management, observability monitoring, and post-launch maintenance.
+- **Phase 1: Understand**: Technical scoping, requirements review, and architecture planning.
+- **Phase 2: Design**: Interface design, API contracts, and database schemas.
+- **Phase 3: Build**: Modular implementation, automated testing, and regular demonstrations.
+- **Phase 4: Launch & Support**: Production cloud deployment, app store release management, monitoring, and post-launch maintenance.
 
-## Verification & Credentials
+## Verification & Contact
 
 - **Registration**: MSME Registered & Udyam Verified Enterprise (Government of India)
 - **Email**: info@xenosis.in

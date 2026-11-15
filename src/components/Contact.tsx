@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Mail, Send, Copy, Check, Clock, Phone, MapPin } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Mail, Send, Copy, Check, Clock, MapPin } from 'lucide-react';
 import { validateContactForm, generateMailtoUrl, ContactFormData } from '../utils/contact';
 
 interface ContactProps {
@@ -10,21 +10,28 @@ export const Contact: React.FC<ContactProps> = ({ initialProjectType = '' }) => 
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
     email: '',
-    projectType: initialProjectType || 'AI-Based Web Applications',
+    projectType: initialProjectType || 'AI Web Applications',
     message: '',
   });
+
+  useEffect(() => {
+    if (initialProjectType) {
+      setFormData((prev) => ({ ...prev, projectType: initialProjectType }));
+    }
+  }, [initialProjectType]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const projectOptions = [
-    'AI-Based Web Applications',
-    'AEO & SEO Optimization',
-    'Android & iOS Mobile Apps',
+    'AI Web Applications',
+    'AEO & SEO',
+    'Mobile App Development',
     'Agentic AI Development',
-    'Development to Deployment & Store Publishing',
-    'Career Guidance, Workshops, Training & Certifications',
+    'Development to Deployment',
+    // Held for future re-enablement:
+    // 'Career Guidance, Workshops, Training & Certifications',
     'Other Technical Inquiry',
   ];
 
@@ -68,7 +75,7 @@ export const Contact: React.FC<ContactProps> = ({ initialProjectType = '' }) => 
             </div>
 
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight text-balance">
-              Let's talk about your project or training goals.
+              Let's talk about your project.
             </h2>
 
             <p className="text-base text-neutral-300 leading-relaxed">
