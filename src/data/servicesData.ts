@@ -408,17 +408,6 @@ export const servicesData: ServicePageData[] = [
   },
 ];
 
-/*
-// Held for future re-enablement: Career Guidance, Workshops, Training & Certifications
-export const trainingServiceHold = {
-  id: 'training-certifications',
-  title: 'Career Guidance, Workshops, Training & Certifications',
-  subtitle: 'Hands-on practical training for students and early professionals',
-  description:
-    'We provide industry-aligned technical education, live project mentorship, and skill certification for aspiring engineers.',
-};
-*/
-
 export function getServiceBySlug(slug: ServiceSlug): ServicePageData {
   return servicesData.find((s) => s.slug === slug) ?? servicesData[0];
 }

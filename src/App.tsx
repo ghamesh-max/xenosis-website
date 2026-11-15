@@ -8,8 +8,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { Process } from './components/Process';
-// Held for future re-enablement:
-// import { Training } from './components/Training';
+import { Training } from './components/Training';
 import { WhyXenosis } from './components/WhyXenosis';
 import { Recognition } from './components/Recognition';
 import { FAQ } from './components/FAQ';
@@ -88,8 +87,6 @@ export default function App() {
     }
   };
 
-  /*
-  // Held for future re-enablement:
   const handleEnquireTraining = () => {
     setSelectedProjectType('Career Guidance, Workshops, Training & Certifications');
     const contactElem = document.getElementById('contact');
@@ -97,7 +94,6 @@ export default function App() {
       contactElem.scrollIntoView({ behavior: 'smooth' });
     }
   };
-  */
 
   const handleOpenConsultation = () => {
     if (route.page === 'service') {
@@ -128,10 +124,8 @@ export default function App() {
             {/* Engineering Process: Understand -> Design -> Build -> Launch & Support */}
             <Process />
 
-            {/*
-            // Held for future re-enablement: Training & Certifications
+            {/* Career Guidance, Workshops, Training & Certifications */}
             <Training onEnquireTraining={handleEnquireTraining} />
-            */}
 
             {/* Why Xenosis: Engineering Principles */}
             <WhyXenosis />

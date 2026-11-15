@@ -12,6 +12,7 @@ Xenosis IT Solutions is an established software engineering and IT solutions fir
 - [Mobile App Development](https://xenosis.in/services/mobile-app-development): Cross-platform Android and iOS apps built with React Native, backend APIs, login/payments/maps/notifications, and Google Play & Apple App Store publishing.
 - [Agentic AI Development](https://xenosis.in/services/agentic-ai-development): Custom AI agents for customer support, document processing, reporting, lead qualification, and internal knowledge—built to start small, keep human approvals, and log everything.
 - [Development to Deployment](https://xenosis.in/services/development-to-deployment): Automated CI/CD pipelines, hosting/domain/SSL setup, QA testing, Play Store and App Store submission, monitoring, backups, and ongoing maintenance.
+- [Career Guidance, Workshops, Training & Certifications](https://xenosis.in/#training): Hands-on workshops, engineer mentorship, verified certificates, and interview/portfolio guidance for students and early-career developers.
 - [Terms & Conditions](https://xenosis.in/terms-and-conditions): Plain-language service, intellectual property, confidentiality, and legal terms.
 
 ## Engineering Process

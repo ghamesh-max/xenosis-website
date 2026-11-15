@@ -30,8 +30,7 @@ export const Contact: React.FC<ContactProps> = ({ initialProjectType = '' }) => 
     'Mobile App Development',
     'Agentic AI Development',
     'Development to Deployment',
-    // Held for future re-enablement:
-    // 'Career Guidance, Workshops, Training & Certifications',
+    'Career Guidance, Workshops, Training & Certifications',
     'Other Technical Inquiry',
   ];
 

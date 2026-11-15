@@ -1,6 +1,6 @@
 import React from 'react';
 import { servicesData } from '../data/servicesData';
-import { Bot, Search, Smartphone, Layers, Rocket, ArrowRight } from 'lucide-react';
+import { Bot, Search, Smartphone, Layers, Rocket, GraduationCap, ArrowRight } from 'lucide-react';
 
 interface ServicesProps {
   onNavigate: (to: string) => void;
@@ -86,13 +86,36 @@ export const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
             );
           })}
 
-          {/*
-          // Held for future re-enablement: Career Guidance, Workshops, Training & Certifications card
-          <div className="lg:col-span-6 bg-[#14161e] border border-[#232733] rounded-xl p-7">
-            <h3>Career Guidance, Workshops, Training &amp; Certifications</h3>
-            <p>Hands-on engineering workshops and industry certification tracks for students and early professionals.</p>
+          <div className="lg:col-span-6 bg-[#14161e] border border-[#232733] rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:border-[#383d4f] transition-colors subtle-lift">
+            <div className="space-y-2.5 max-w-3xl">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-[#1a1d27] rounded-lg border border-[#2b3040]">
+                  <GraduationCap className="w-5 h-5 text-[#ea1d24]" />
+                </div>
+                <span className="text-xs font-mono text-neutral-400">
+                  Workshops · Engineer Mentorship · Verified Certificates
+                </span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-white">
+                Career Guidance, Workshops, Training &amp; Certifications
+              </h3>
+              <p className="text-sm text-neutral-300 leading-relaxed">
+                Hands-on technical workshops, live project mentorship from working engineers, and career preparation
+                programs for students and early-career developers.
+              </p>
+            </div>
+
+            <div className="shrink-0">
+              <a
+                href="/#training"
+                onClick={(e) => handleLearnMore(e, '/#training')}
+                className="text-xs font-semibold text-white hover:text-[#ea1d24] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#1a1d27] border border-[#2b3040] hover:border-[#383d4f] transition-colors whitespace-nowrap"
+              >
+                <span>Explore Training</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#ea1d24]" />
+              </a>
+            </div>
           </div>
-          */}
         </div>
       </div>
     </section>

@@ -101,11 +101,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
   const homeActive = isNavItemActive(currentPath, 'home');
   const servicesActive = isNavItemActive(currentPath, 'services');
 
-  /*
-  // Held for future re-enablement:
-  const trainingNavLink = { label: 'Training', href: '/#training' };
-  */
-
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
@@ -227,12 +222,14 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
               )}
             </div>
 
-            {/*
-            // Held for future re-enablement:
-            <a href="/#training" className="hover:text-white transition-colors duration-150 whitespace-nowrap py-1">
+            <a
+              href="/#training"
+              onClick={(e) => handleLinkClick(e, '/#training')}
+              className="hover:text-white transition-colors duration-150 whitespace-nowrap py-1 relative group"
+            >
               Training
+              <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#ea1d24] transition-all duration-200 group-hover:w-full" />
             </a>
-            */}
 
             <a
               href="/#about"
@@ -327,12 +324,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
               )}
             </div>
 
-            {/*
-            // Held for future re-enablement:
-            <a href="/#training" className="text-base font-medium text-neutral-200 hover:text-[#ea1d24] py-1.5">
+            <a
+              href="/#training"
+              onClick={(e) => handleLinkClick(e, '/#training')}
+              className="text-base font-medium text-neutral-200 hover:text-[#ea1d24] py-1.5 transition-colors"
+            >
               Training
             </a>
-            */}
 
             <a
               href="/#about"

@@ -62,8 +62,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
     'Mobile App Development',
     'Agentic AI Development',
     'Development to Deployment',
-    // Held for future re-enablement:
-    // 'Career Guidance, Workshops, Training & Certifications',
+    'Career Guidance, Workshops, Training & Certifications',
     'General Consultation',
   ];
 

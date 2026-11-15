@@ -54,15 +54,27 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
             hasOfferCatalog: {
               '@type': 'OfferCatalog',
               name: 'Software Engineering & IT Services',
-              itemListElement: servicesData.map((svc) => ({
-                '@type': 'Offer',
-                itemOffered: {
-                  '@type': 'Service',
-                  name: svc.title,
-                  description: svc.homeSummary,
-                  url: `${SITE_ORIGIN}${svc.route}`,
+              itemListElement: [
+                ...servicesData.map((svc) => ({
+                  '@type': 'Offer',
+                  itemOffered: {
+                    '@type': 'Service',
+                    name: svc.title,
+                    description: svc.homeSummary,
+                    url: `${SITE_ORIGIN}${svc.route}`,
+                  },
+                })),
+                {
+                  '@type': 'Offer',
+                  itemOffered: {
+                    '@type': 'Service',
+                    name: 'Career Guidance, Workshops, Training & Certifications',
+                    description:
+                      'Hands-on engineering workshops, live project mentorship, and verified certificates for students and early-career developers.',
+                    url: `${SITE_ORIGIN}/#training`,
+                  },
                 },
-              })),
+              ],
             },
           },
           {
