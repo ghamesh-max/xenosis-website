@@ -18,6 +18,7 @@ import { ConsultationModal } from './components/ConsultationModal';
 import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { TermsAndConditionsPage } from './components/TermsAndConditionsPage';
 import { NotFoundPage } from './components/NotFoundPage';
+import { LoadingScreen } from './components/LoadingScreen';
 import { matchRoute, normalizePath } from './utils/router';
 import { getServiceBySlug } from './data/servicesData';
 import { applyDocumentSEO } from './utils/seo';
@@ -102,8 +103,22 @@ export default function App() {
     setIsConsultationOpen(true);
   };
 
+  const handleAppReady = useCallback(() => {
+    if (typeof window !== 'undefined' && window.location.hash) {
+      const targetId = window.location.hash.slice(1);
+      window.requestAnimationFrame(() => {
+        const elem = document.getElementById(targetId);
+        if (elem) {
+          elem.scrollIntoView({ behavior: 'auto' });
+        }
+      });
+    }
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#0e0f13] text-[#f3f4f6] font-sans antialiased selection:bg-[#ea1d24] selection:text-white flex flex-col">
+    <>
+      <LoadingScreen onReady={handleAppReady} />
+      <div className="min-h-screen bg-[#0e0f13] text-[#f3f4f6] font-sans antialiased selection:bg-[#ea1d24] selection:text-white flex flex-col">
       {/* Sticky Navigation Bar */}
       <Navbar
         currentPath={currentPath}
@@ -159,6 +174,7 @@ export default function App() {
         onClose={() => setIsConsultationOpen(false)}
         defaultProjectType={selectedProjectType}
       />
-    </div>
+      </div>
+    </>
   );
 }

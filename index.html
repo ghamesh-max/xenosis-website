@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="app-preloading">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e0f13" />
+    <meta name="color-scheme" content="dark" />
     <title>Xenosis IT Solutions – AI Software, Web & Mobile App Development</title>
     <meta
       name="description"
@@ -32,6 +34,203 @@
       content="We build AI-powered software, web apps, mobile apps, and agentic workflows, taking them all the way to launch and store publishing. MSME registered in India."
     />
     <meta name="twitter:image" content="/assets/aistudio/LinkedIn_Banner_Xenosis_10095730.png" />
+
+    <link rel="preload" as="image" href="/assets/aistudio/logo_f53aa2a1.png" />
+
+    <!-- Critical Pre-Hydration Styles: prevents white flash, FOUC, and FOUT on refresh -->
+    <style id="app-preloader-styles">
+      html,
+      body {
+        background-color: #0e0f13;
+        color: #f3f4f6;
+        margin: 0;
+        padding: 0;
+        color-scheme: dark;
+        scrollbar-gutter: stable;
+      }
+
+      html.app-preloading,
+      html.app-preloading body {
+        overflow: hidden;
+      }
+
+      html.app-preloading #root {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      #root {
+        opacity: 1;
+        transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      #app-preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #0e0f13;
+        color: #f3f4f6;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+          visibility 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      #app-preloader[data-state='hiding'] {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .preloader-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .preloader-emblem-wrap {
+        position: relative;
+        width: 68px;
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        background-color: #14161d;
+        border: 1px solid #242733;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+
+      .preloader-ring {
+        position: absolute;
+        inset: -5px;
+        border-radius: 20px;
+        border: 2px solid transparent;
+        border-top-color: #ea1d24;
+        border-right-color: rgba(234, 29, 36, 0.35);
+        animation: preloader-spin 1.1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+      }
+
+      .preloader-logo {
+        width: 42px;
+        height: 42px;
+        object-fit: contain;
+        border-radius: 6px;
+        display: block;
+        color: transparent;
+      }
+
+      .preloader-brand {
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        letter-spacing: -0.02em;
+        font-size: 1.125rem;
+        line-height: 1.2;
+      }
+
+      .preloader-brand-accent {
+        color: #ea1d24;
+        font-weight: 700;
+      }
+
+      .preloader-brand-name {
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      .preloader-track {
+        width: 176px;
+        height: 3px;
+        border-radius: 9999px;
+        background-color: #1c1f29;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .preloader-bar {
+        position: absolute;
+        inset: 0;
+        width: 45%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #b31016, #ea1d24);
+        animation: preloader-indeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        transition: width 0.22s ease, transform 0.22s ease;
+      }
+
+      .preloader-bar[data-complete='true'] {
+        animation: none;
+        transform: translateX(0);
+        width: 100%;
+      }
+
+      .preloader-status {
+        margin: 0;
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #9ca3af;
+      }
+
+      @keyframes preloader-spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes preloader-indeterminate {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(250%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #root,
+        #app-preloader {
+          transition-duration: 0.001ms !important;
+        }
+        .preloader-ring {
+          animation: none;
+          border-color: rgba(234, 29, 36, 0.5);
+        }
+        .preloader-bar {
+          animation: none;
+          width: 100%;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        #app-preloader {
+          display: none !important;
+        }
+        html.app-preloading #root {
+          opacity: 1 !important;
+          visibility: visible !important;
+          pointer-events: auto !important;
+        }
+        html.app-preloading,
+        html.app-preloading body {
+          overflow: auto !important;
+        }
+      </style>
+    </noscript>
 
     <!-- Fonts: Poppins (Google Fonts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -188,6 +387,35 @@
     </script>
   </head>
   <body class="bg-[#0e0f13] text-[#f3f4f6] antialiased selection:bg-[#ea1d24] selection:text-white">
+    <!-- Immediate Pre-Mount Loading Screen (eliminates white flash, FOUC & FOUT on refresh) -->
+    <div
+      id="app-preloader"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading Xenosis IT Solutions"
+    >
+      <div class="preloader-inner">
+        <div class="preloader-emblem-wrap">
+          <div class="preloader-ring" aria-hidden="true"></div>
+          <img
+            src="/assets/aistudio/logo_f53aa2a1.png"
+            alt="Xenosis IT Solutions"
+            class="preloader-logo"
+            width="42"
+            height="42"
+          />
+        </div>
+        <div class="preloader-brand">
+          <span class="preloader-brand-accent">XENOSIS</span>
+          <span class="preloader-brand-name">IT SOLUTIONS</span>
+        </div>
+        <div class="preloader-track" aria-hidden="true">
+          <div id="app-preloader-bar" class="preloader-bar"></div>
+        </div>
+        <p class="preloader-status">Initializing Workspace</p>
+      </div>
+    </div>
+
     <div id="root">
       <!-- Crawlable semantic content for search engines & AI crawlers before hydration -->
       <header>
