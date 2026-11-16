@@ -19,6 +19,8 @@ import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { TermsAndConditionsPage } from './components/TermsAndConditionsPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { LoadingScreen } from './components/LoadingScreen';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { RevealSection } from './components/RevealSection';
 import { matchRoute, normalizePath } from './utils/router';
 import { getServiceBySlug } from './data/servicesData';
 import { applyDocumentSEO } from './utils/seo';
@@ -118,6 +120,7 @@ export default function App() {
   return (
     <>
       <LoadingScreen onReady={handleAppReady} />
+      {route.page === 'home' && <ScrollProgressBar />}
       <div className="min-h-screen bg-[#0e0f13] text-[#f3f4f6] font-sans antialiased selection:bg-[#ea1d24] selection:text-white flex flex-col">
       {/* Sticky Navigation Bar */}
       <Navbar
@@ -134,25 +137,39 @@ export default function App() {
             <Hero onStartProject={handleStartProject} />
 
             {/* Technical Services Section (Short cards linking to dedicated service pages) */}
-            <Services onNavigate={navigate} />
+            <RevealSection>
+              <Services onNavigate={navigate} />
+            </RevealSection>
 
             {/* Engineering Process: Understand -> Design -> Build -> Launch & Support */}
-            <Process />
+            <RevealSection>
+              <Process />
+            </RevealSection>
 
             {/* Career Guidance, Workshops, Training & Certifications */}
-            <Training onEnquireTraining={handleEnquireTraining} />
+            <RevealSection>
+              <Training onEnquireTraining={handleEnquireTraining} />
+            </RevealSection>
 
             {/* Why Xenosis: Engineering Principles */}
-            <WhyXenosis />
+            <RevealSection>
+              <WhyXenosis />
+            </RevealSection>
 
             {/* MSME Udyam Verified Recognition & Certificate Placeholder */}
-            <Recognition />
+            <RevealSection>
+              <Recognition />
+            </RevealSection>
 
             {/* Frequently Asked Questions */}
-            <FAQ />
+            <RevealSection>
+              <FAQ />
+            </RevealSection>
 
             {/* Direct Contact Form & Mailto Handlers */}
-            <Contact initialProjectType={selectedProjectType} />
+            <RevealSection>
+              <Contact initialProjectType={selectedProjectType} />
+            </RevealSection>
           </>
         )}
 

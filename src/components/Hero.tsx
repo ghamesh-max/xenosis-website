@@ -56,8 +56,6 @@ export const Hero: React.FC<HeroProps> = ({ onStartProject }) => {
                 <span>MSME Registered • Udyam Verified</span>
               </div>
               <span className="hidden sm:inline text-neutral-600">|</span>
-              <span className="text-neutral-400">Government of India Enterprise Portal</span>
-              <span className="hidden sm:inline text-neutral-600">|</span>
               <span className="text-neutral-400">Direct Engineer Collaboration</span>
             </div>
           </div>

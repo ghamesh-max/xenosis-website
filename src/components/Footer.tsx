@@ -8,11 +8,11 @@ import { ROUTE_PATHS } from '../utils/router';
  * Replace the placeholder URLs below with your official company profile links.
  */
 export const SOCIAL_LINKS = {
-  linkedin: 'https://www.linkedin.com/company/YOUR-PAGE',
-  instagram: 'https://www.instagram.com/YOUR-HANDLE',
-  youtube: 'https://www.youtube.com/@YOUR-CHANNEL',
-  twitter: 'https://x.com/YOUR-HANDLE',
-  facebook: 'https://www.facebook.com/YOUR-PAGE',
+  linkedin: 'https://www.linkedin.com/company/xenosis-it-solutions/',
+  instagram: 'https://www.instagram.com/xenosis_itsolutions/',
+  youtube: 'https://www.youtube.com/@XenosisITSolutions',
+  // twitter: 'https://x.com/YOUR-HANDLE',
+  // facebook: 'https://www.facebook.com/YOUR-PAGE',
 };
 
 interface FooterProps {
@@ -60,26 +60,26 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </svg>
       ),
     },
-    {
-      name: 'X (Twitter)',
-      ariaLabel: 'Xenosis on X (Twitter)',
-      href: SOCIAL_LINKS.twitter,
-      icon: (
-        <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-        </svg>
-      ),
-    },
-    {
-      name: 'Facebook',
-      ariaLabel: 'Xenosis on Facebook',
-      href: SOCIAL_LINKS.facebook,
-      icon: (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
-          <path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z" />
-        </svg>
-      ),
-    },
+    // {
+    //   name: 'X (Twitter)',
+    //   ariaLabel: 'Xenosis on X (Twitter)',
+    //   href: SOCIAL_LINKS.twitter,
+    //   icon: (
+    //     <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+    //       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    //     </svg>
+    //   ),
+    // },
+    // {
+    //   name: 'Facebook',
+    //   ariaLabel: 'Xenosis on Facebook',
+    //   href: SOCIAL_LINKS.facebook,
+    //   icon: (
+    //     <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
+    //       <path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z" />
+    //     </svg>
+    //   ),
+    // },
   ];
 
   return (
