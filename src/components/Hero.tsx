@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CheckCircle2, ShieldCheck, Terminal, Cpu, Cloud, Smartphone, Globe } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 
 interface HeroProps {
   onStartProject: () => void;
@@ -9,128 +9,100 @@ export const Hero: React.FC<HeroProps> = ({ onStartProject }) => {
   return (
     <section
       id="hero"
-      className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden bg-[#0e0f13] border-b border-[#1f222b]"
+      className="relative min-h-[620px] md:min-h-[92vh] lg:min-h-[95vh] pt-28 pb-20 md:pt-32 md:pb-24 flex items-center overflow-hidden bg-[#262626]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Column: Heading, Subtitle, CTAs & Trust Line */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Tagline / Subtitle */}
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#ea1d24]">
-              Engineering Excellence, Every Solution, Every Time.
-            </div>
+      {/* Background Office Photography with Eager High-Priority Loading & Subtle 20s Zoom */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <picture className="block w-full h-full hero-bg-zoom">
+          <source srcSet="/assets/aistudio/hero-office.webp" type="image/webp" />
+          <img
+            src="/assets/aistudio/hero-office.jpg"
+            alt="Xenosis IT Solutions team working in the office"
+            width={1672}
+            height={941}
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
+            className="w-full h-full object-cover object-[71%_24%] md:object-[66%_26%]"
+          />
+        </picture>
+      </div>
 
-            {/* Main H1 Headline */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-bold text-white tracking-tight leading-[1.15] text-balance">
-              We build AI-powered software and take it all the way to launch.
-            </h1>
+      {/* Overlay 1: Light overall dark tint (~15%) to calm the photograph */}
+      <div className="absolute inset-0 bg-black/15 pointer-events-none" aria-hidden="true" />
 
-            {/* Subtitle */}
-            <p className="text-base sm:text-lg text-neutral-300 leading-relaxed max-w-2xl">
-              Xenosis IT Solutions helps companies build web apps, mobile apps and AI agents, from first idea to live
-              deployment.
-            </p>
+      {/* Overlay 2: Left-side charcoal overlay (~70% far left fading to transparent by middle; stronger on mobile) */}
+      <div
+        className="absolute inset-0 pointer-events-none md:hidden bg-[linear-gradient(to_right,rgba(20,20,24,0.88)_0%,rgba(20,20,24,0.72)_55%,rgba(20,20,24,0.32)_100%)]"
+        aria-hidden="true"
+      />
+      <div
+        className="hidden md:block absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,rgba(24,24,27,0.78)_0%,rgba(24,24,27,0.68)_24%,rgba(24,24,27,0.28)_44%,transparent_58%)]"
+        aria-hidden="true"
+      />
 
-            {/* Primary Action Buttons */}
-            <div className="pt-2 flex flex-wrap items-center gap-4">
-              <button
-                onClick={onStartProject}
-                className="px-6 py-3.5 text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] rounded-lg transition-colors flex items-center gap-2 subtle-lift shadow-sm cursor-pointer"
-              >
-                <span>Start Your Project</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+      {/* Overlay 3: Bottom vignette (transparent at middle to #262626 at bottom edge; stronger on mobile) */}
+      <div
+        className="absolute inset-0 pointer-events-none md:hidden bg-[linear-gradient(to_top,#262626_0%,rgba(38,38,38,0.92)_28%,rgba(38,38,38,0.58)_56%,transparent_82%)]"
+        aria-hidden="true"
+      />
+      <div
+        className="hidden md:block absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,#262626_0%,rgba(38,38,38,0.82)_18%,rgba(38,38,38,0.32)_36%,transparent_52%)]"
+        aria-hidden="true"
+      />
 
-              <a
-                href="#services"
-                className="px-6 py-3.5 text-sm font-medium text-neutral-200 hover:text-white bg-[#191b22] hover:bg-[#232630] border border-[#2b2f3d] rounded-lg transition-colors subtle-lift"
-              >
-                See What We Do
-              </a>
-            </div>
-
-            {/* Trust Line */}
-            <div className="pt-4 border-t border-[#1f222b] flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-neutral-400">
-              <div className="flex items-center gap-1.5 font-medium text-neutral-200">
-                <ShieldCheck className="w-4 h-4 text-[#ea1d24]" />
-                <span>MSME Registered • Udyam Verified</span>
-              </div>
-              <span className="hidden sm:inline text-neutral-600">|</span>
-              <span className="text-neutral-400">Direct Engineer Collaboration</span>
-            </div>
+      {/* Hero Content (Left-aligned, White Text Above Overlays) */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl space-y-6 hero-fade-up">
+          {/* Tagline / Subtitle */}
+          <div className="inline-flex items-center border-l-2 border-[#E50914] pl-3 text-xs font-semibold uppercase tracking-wider text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+            Engineering Excellence, Every Solution, Every Time.
           </div>
 
-          {/* Right Column: Clean Architectural Delivery Blueprint (No blobs/orbs/neon) */}
-          <div className="lg:col-span-5">
-            <div className="bg-[#14161d] border border-[#242733] rounded-xl p-6 sm:p-7 shadow-lg space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-[#242733]">
-                <div className="flex items-center gap-2">
-                  <Terminal className="w-4 h-4 text-[#ea1d24]" />
-                  <span className="text-xs font-semibold text-neutral-200 uppercase tracking-wide">
-                    Engineering Pipeline
-                  </span>
-                </div>
-                <span className="text-xs font-mono text-neutral-400">Phase 01–04 Complete</span>
-              </div>
+          {/* Main H1 Headline */}
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-bold text-white tracking-tight leading-[1.15] text-balance drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
+            We build AI-powered software and take it all the way to launch.
+          </h1>
 
-              {/* Technical Capability Blocks */}
-              <div className="space-y-3">
-                <div className="p-3 rounded-lg bg-[#191c25] border border-[#262a37] flex items-start gap-3">
-                  <Globe className="w-5 h-5 text-[#ea1d24] shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">Production Web Platforms</h3>
-                    <p className="text-xs text-neutral-400 mt-0.5">
-                      TypeScript, React/Next.js, Python backends, and sub-second Core Web Vitals.
-                    </p>
-                  </div>
-                </div>
+          {/* Subtitle */}
+          <p className="text-base sm:text-lg text-white/95 leading-relaxed max-w-xl drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)]">
+            Xenosis IT Solutions helps companies build web apps, mobile apps and AI agents, from first idea to live
+            deployment.
+          </p>
 
-                <div className="p-3 rounded-lg bg-[#191c25] border border-[#262a37] flex items-start gap-3">
-                  <Smartphone className="w-5 h-5 text-[#ea1d24] shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">Mobile Apps & Store Publishing</h3>
-                    <p className="text-xs text-neutral-400 mt-0.5">
-                      Google Play Store and Apple App Store compliance, review clearance, and updates.
-                    </p>
-                  </div>
-                </div>
+          {/* Primary Action Buttons */}
+          <div className="pt-2 flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={onStartProject}
+              className="px-6 py-3.5 text-sm font-semibold text-white bg-[#E50914] hover:bg-[#c80710] active:bg-[#a6060d] rounded-lg transition-colors flex items-center gap-2 subtle-lift shadow-md cursor-pointer"
+            >
+              <span>Start Your Project</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
 
-                <div className="p-3 rounded-lg bg-[#191c25] border border-[#262a37] flex items-start gap-3">
-                  <Cpu className="w-5 h-5 text-[#ea1d24] shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">Agentic AI & Workflow Automation</h3>
-                    <p className="text-xs text-neutral-400 mt-0.5">
-                      Deterministic tools, safe API execution loops, and structured knowledge retrieval.
-                    </p>
-                  </div>
-                </div>
+            <a
+              href="#services"
+              className="px-6 py-3.5 text-sm font-medium text-white bg-[#14161d]/90 hover:bg-[#1e212b] border border-white/25 backdrop-blur-sm rounded-lg transition-colors subtle-lift shadow-sm"
+            >
+              See What We Do
+            </a>
+          </div>
 
-                <div className="p-3 rounded-lg bg-[#191c25] border border-[#262a37] flex items-start gap-3">
-                  <Cloud className="w-5 h-5 text-[#ea1d24] shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">Cloud Hosting & Observability</h3>
-                    <p className="text-xs text-neutral-400 mt-0.5">
-                      Automated CI/CD pipelines, containerized deployments, and continuous system monitoring.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quality Standards Guarantee */}
-              <div className="pt-2 flex items-center justify-between text-xs text-neutral-400 border-t border-[#242733]">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#ea1d24]" />
-                  <span>Transparent Code Ownership</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#ea1d24]" />
-                  <span>Fixed Milestones</span>
-                </div>
-              </div>
+          {/* Trust Line */}
+          <div className="pt-4 border-t border-white/15 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+            <div className="flex items-center gap-1.5 font-medium text-white">
+              <ShieldCheck className="w-4 h-4 text-[#E50914] shrink-0" />
+              <span>MSME Registered • Udyam Verified</span>
             </div>
+            <span className="hidden sm:inline text-white/40">|</span>
+            <span>Direct Engineer Collaboration</span>
           </div>
         </div>
       </div>
+
+      {/* Thin Red Accent Line along Bottom Edge */}
+      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#E50914] z-20 pointer-events-none" aria-hidden="true" />
     </section>
   );
 };

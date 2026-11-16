@@ -50,6 +50,36 @@
   transform: translateY(-2px);
 }
 
+/* Hero slow Ken Burns zoom (4.5% over 20s) and soft fade-up */
+@keyframes hero-ken-burns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes hero-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-bg-zoom {
+  animation: hero-ken-burns 20s ease-out forwards;
+  will-change: transform;
+}
+
+.hero-fade-up {
+  animation: hero-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.001ms !important;
@@ -58,6 +88,15 @@
     scroll-behavior: auto !important;
   }
   .subtle-lift:hover {
+    transform: none !important;
+  }
+  .hero-bg-zoom {
+    animation: none !important;
+    transform: none !important;
+  }
+  .hero-fade-up {
+    animation: none !important;
+    opacity: 1 !important;
     transform: none !important;
   }
 }
