@@ -277,8 +277,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
           {/* Zone 3: Action Buttons */}
           <div className="hidden lg:flex items-center gap-2.5 xl:gap-3 shrink-0">
             <a
-              href={ROUTE_PATHS.AGENTIC_AI}
-              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.AGENTIC_AI)}
+              href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
+              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.FREE_AI_CERTIFICATE)}
+              aria-current={currentPath === ROUTE_PATHS.FREE_AI_CERTIFICATE ? 'page' : undefined}
               className="inline-flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-normal tracking-[-0.01em] text-[#141414] bg-white hover:bg-[#f7f4ff] active:bg-[#efe9ff] border-[1.5px] border-[#744CBF] rounded-[10px] transition-colors whitespace-nowrap shrink-0 shadow-sm subtle-lift cursor-pointer"
             >
               <AiReadySparkleIcon />
@@ -383,8 +384,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
 
           <div className="pt-3 border-t border-[#232630] flex flex-col gap-2.5">
             <a
-              href={ROUTE_PATHS.AGENTIC_AI}
-              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.AGENTIC_AI)}
+              href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
+              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.FREE_AI_CERTIFICATE)}
+              aria-current={currentPath === ROUTE_PATHS.FREE_AI_CERTIFICATE ? 'page' : undefined}
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-normal tracking-[-0.01em] text-[#141414] bg-white hover:bg-[#f7f4ff] active:bg-[#efe9ff] border-[1.5px] border-[#744CBF] rounded-[10px] transition-colors"
             >
               <AiReadySparkleIcon />

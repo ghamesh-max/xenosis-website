@@ -36,6 +36,10 @@ test('matchRoute resolves home, all 5 service pages, terms, and 404', () => {
     path: '/services/development-to-deployment',
     slug: 'development-to-deployment',
   });
+  assert.deepEqual(matchRoute(ROUTE_PATHS.FREE_AI_CERTIFICATE), {
+    page: 'free-ai-certificate',
+    path: '/free-ai-certificate',
+  });
   assert.deepEqual(matchRoute(ROUTE_PATHS.TERMS), {
     page: 'terms',
     path: '/terms-and-conditions',

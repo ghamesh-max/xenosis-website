@@ -10,6 +10,7 @@ export const ROUTE_PATHS = {
   MOBILE_APPS: '/services/mobile-app-development',
   AGENTIC_AI: '/services/agentic-ai-development',
   DEV_TO_DEPLOYMENT: '/services/development-to-deployment',
+  FREE_AI_CERTIFICATE: '/free-ai-certificate',
   TERMS: '/terms-and-conditions',
 } as const;
 
@@ -26,6 +27,7 @@ export type ServiceSlug = (typeof SERVICE_SLUGS)[number];
 export type RouteMatch =
   | { page: 'home'; path: '/' }
   | { page: 'service'; path: string; slug: ServiceSlug }
+  | { page: 'free-ai-certificate'; path: '/free-ai-certificate' }
   | { page: 'terms'; path: '/terms-and-conditions' }
   | { page: 'not-found'; path: string };
 
@@ -49,6 +51,10 @@ export function matchRoute(pathname: string): RouteMatch {
 
   if (normalized === ROUTE_PATHS.HOME) {
     return { page: 'home', path: '/' };
+  }
+
+  if (normalized === ROUTE_PATHS.FREE_AI_CERTIFICATE) {
+    return { page: 'free-ai-certificate', path: '/free-ai-certificate' };
   }
 
   if (normalized === ROUTE_PATHS.TERMS) {

@@ -45,6 +45,17 @@ test('terms page SEO includes BreadcrumbList and is indexable', () => {
   assert.ok(types.includes('BreadcrumbList'));
 });
 
+test('free AI certificate page SEO includes Course and BreadcrumbList and is indexable', () => {
+  const seo = buildPageSEO(matchRoute(ROUTE_PATHS.FREE_AI_CERTIFICATE));
+  assert.equal(seo.noindex, false);
+  assert.equal(seo.canonicalUrl, 'https://xenosis.in/free-ai-certificate');
+  assert.ok(seo.title.includes('AI for All'));
+  const graph = (seo.jsonLd['@graph'] as Array<Record<string, unknown>>) || [];
+  const types = graph.map((node) => node['@type']);
+  assert.ok(types.includes('Course'));
+  assert.ok(types.includes('BreadcrumbList'));
+});
+
 test('404 route sets noindex true', () => {
   const seo = buildPageSEO(matchRoute('/missing-page'));
   assert.equal(seo.noindex, true);

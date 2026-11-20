@@ -17,6 +17,7 @@ import { Footer } from './components/Footer';
 import { ConsultationModal } from './components/ConsultationModal';
 import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { TermsAndConditionsPage } from './components/TermsAndConditionsPage';
+import { FreeAiCertificatePage } from './components/FreeAiCertificatePage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { LoadingScreen } from './components/LoadingScreen';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
@@ -176,6 +177,8 @@ export default function App() {
         {route.page === 'service' && (
           <ServiceDetailPage service={getServiceBySlug(route.slug)} onNavigate={navigate} />
         )}
+
+        {route.page === 'free-ai-certificate' && <FreeAiCertificatePage />}
 
         {route.page === 'terms' && <TermsAndConditionsPage onNavigate={navigate} />}
 

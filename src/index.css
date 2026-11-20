@@ -27,6 +27,7 @@
     color: #f3f4f6;
     min-height: 100vh;
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   ::selection {
@@ -48,6 +49,16 @@
 
 .subtle-lift:hover {
   transform: translateY(-2px);
+}
+
+/* Hide scrollbar for horizontally scrollable mobile tab strips while preserving scrollability */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Hero slow Ken Burns zoom (4.5% over 20s) and soft fade-up */
