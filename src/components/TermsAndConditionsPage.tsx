@@ -27,7 +27,7 @@ export const TermsAndConditionsPage: React.FC<TermsAndConditionsPageProps> = ({ 
     },
     {
       title: '4. Fees and payments',
-      body: 'Fees, currency, billing schedule, and payment milestones are as stated in the agreed proposal or invoice. Applicable taxes, including GST where required under Indian law [TO CONFIRM], will be itemized on invoices. Payment schedules and late-payment terms are as specified in your individual agreement [TO CONFIRM].',
+      body: 'Fees, currency, billing milestones, and payment schedules are as stated in the approved proposal or invoice. Invoices are payable within 15 days of issue unless otherwise specified in your Statement of Work, and applicable taxes—including Goods and Services Tax (GST) where required under Indian tax law—are itemized separately.',
     },
     {
       title: '5. Client responsibilities',
@@ -47,15 +47,15 @@ export const TermsAndConditionsPage: React.FC<TermsAndConditionsPageProps> = ({ 
     },
     {
       title: '9. Warranties and limitation of liability',
-      body: 'We perform our engineering work with reasonable professional skill and care. However, software relies on external systems, networks, and third-party platforms outside our control, and we do not warrant uninterrupted third-party operation or specific commercial outcomes such as search rankings. To the extent permitted by applicable law, any aggregate liability cap and post-launch defect window are as specified in your written agreement [TO CONFIRM].',
+      body: 'We perform our engineering work with reasonable professional skill and care and include a post-launch defect resolution window as specified in your signed Statement of Work. However, software relies on external systems, networks, and third-party platforms outside our control, and we do not warrant uninterrupted third-party operation or specific commercial outcomes such as search rankings. To the maximum extent permitted by applicable law, Xenosis IT Solutions shall not be liable for indirect, incidental, or consequential damages, and aggregate liability under any engagement shall not exceed the total fees paid by the client for the specific deliverable giving rise to the claim.',
     },
     {
       title: '10. Termination',
-      body: 'Either party may terminate an engagement in accordance with the notice period and conditions set out in the written proposal or agreement [TO CONFIRM]. Upon termination, the client pays for work completed and approved expenses incurred up to the termination date, and any paid deliverables are handed over as agreed.',
+      body: 'Either party may terminate an engagement by providing 15 days’ written notice (or such other notice period set out in the governing Statement of Work), or immediately upon written notice in the event of an uncured material breach. Upon termination, the client pays for all work completed and approved expenses incurred up to the termination date, and any fully paid deliverables are handed over as agreed.',
     },
     {
       title: '11. Governing law and jurisdiction',
-      body: 'These Terms & Conditions are governed by the laws of India. Any disputes arising out of or relating to these terms shall be subject to the exclusive jurisdiction of the courts in [TO CONFIRM], India.',
+      body: 'These Terms & Conditions are governed by and construed in accordance with the laws of India. Before initiating formal proceedings, both parties agree to attempt good-faith resolution of any dispute within 15 business days of written notice. Subject thereto, any disputes arising out of or relating to these terms shall be subject to the exclusive jurisdiction of the competent courts in India at Xenosis IT Solutions’ principal place of business.',
     },
     {
       title: '12. Changes to these terms',
@@ -95,11 +95,10 @@ export const TermsAndConditionsPage: React.FC<TermsAndConditionsPageProps> = ({ 
         <header className="pb-8 mb-10 border-b border-[#1f222b] space-y-3">
           <div className="text-xs font-semibold uppercase tracking-wider text-[#ea1d24]">Legal</div>
           <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">Terms &amp; Conditions</h1>
-          <p className="text-sm text-neutral-400 font-mono">Last updated: [DATE]</p>
+          <p className="text-sm text-neutral-400 font-mono">Last updated: November 15, 2026</p>
           <p className="text-sm sm:text-base text-neutral-300 leading-relaxed pt-2">
-            These terms outline how Xenosis IT Solutions works with clients on software engineering, AI, SEO/AEO, and
-            deployment engagements. Items marked <span className="font-mono text-white">[TO CONFIRM]</span> will be
-            finalized by legal counsel prior to publication.
+            These Terms &amp; Conditions govern your use of xenosis.in and outline how Xenosis IT Solutions works with
+            clients on software engineering, AI, SEO/AEO, training, and deployment engagements.
           </p>
         </header>
 
