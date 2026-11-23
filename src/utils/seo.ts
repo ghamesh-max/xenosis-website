@@ -164,9 +164,9 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
   if (route.page === 'free-ai-certificate') {
     const url = `${SITE_ORIGIN}${ROUTE_PATHS.FREE_AI_CERTIFICATE}`;
     return {
-      title: 'Free AI Certificate – AI for All: From Basics to GenAI Practice | Xenosis IT Solutions',
+      title: 'Free AI Certificate – AI for All: From Basics to GenAI Practice (₹999 Free) | Xenosis IT Solutions',
       description:
-        'Take our free, self-paced beginner AI course (3 hours 19 minutes) covering AI fundamentals, Generative AI, AI agents, physical AI, AI factories, and GPU computing with a digital completion certificate.',
+        'Enroll free during our limited-time offer (regularly ₹999). Complete our self-paced beginner AI course (3 hours 19 minutes) covering AI fundamentals, Generative AI, AI agents, physical AI, AI factories, and GPU computing to earn a verified Xenosis PDF certificate.',
       canonicalUrl: url,
       noindex: false,
       jsonLd: {
@@ -177,62 +177,12 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
             '@id': `${url}#course`,
             name: 'AI for All: From Basics to GenAI Practice',
             description:
-              'Self-paced beginner course introducing Artificial Intelligence, Generative AI, AI agents, physical AI, AI factories, and GPU computing with an automatic digital completion certificate.',
+              'Self-paced beginner course introducing Artificial Intelligence, Generative AI, AI agents, physical AI, AI factories, and GPU computing with an automatic verified PDF completion certificate.',
             url,
             inLanguage: 'en',
             isAccessibleForFree: true,
             educationalLevel: 'Beginner',
             timeRequired: 'PT3H19M',
-            provider: {
-              '@type': 'Organization',
-              name: 'Xenosis IT Solutions',
-              url: `${SITE_ORIGIN}/`,
-            },
-          },
-          {
-            '@type': 'BreadcrumbList',
-            '@id': `${url}#breadcrumb`,
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Home',
-                item: `${SITE_ORIGIN}/`,
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: 'Free AI Certificate',
-                item: url,
-              },
-            ],
-          },
-        ],
-      },
-    };
-  }
-
-  if (route.page === 'free-ai-certification') {
-    const url = `${SITE_ORIGIN}${ROUTE_PATHS.FREE_AI_CERTIFICATION}`;
-    return {
-      title: 'Free AI Certification (Limited Time Offer – ₹999 Free) | Xenosis IT Solutions',
-      description:
-        'Enroll free during our limited-time offer (regularly ₹999). Complete self-paced AI & Generative AI modules, pass short quizzes, and earn a verified Xenosis IT Solutions PDF certificate with QR verification.',
-      canonicalUrl: url,
-      noindex: false,
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'Course',
-            '@id': `${url}#course`,
-            name: 'Free AI Certification',
-            description:
-              'Self-paced online AI certification covering AI foundations, Generative AI prompting, Agentic AI workflows, and real-world delivery with a verified PDF certificate.',
-            url,
-            inLanguage: 'en',
-            isAccessibleForFree: true,
-            educationalLevel: 'Beginner',
             offers: {
               '@type': 'Offer',
               price: '0',
@@ -271,7 +221,7 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
               {
                 '@type': 'ListItem',
                 position: 2,
-                name: 'Free AI Certification',
+                name: 'Free AI Certificate',
                 item: url,
               },
             ],
@@ -305,6 +255,62 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
         name: 'My Courses',
+      },
+    };
+  }
+
+  if (route.page === 'course-detail') {
+    return {
+      title: 'Course Overview | Xenosis IT Solutions',
+      description: 'View course modules, progress, and continue your self-paced AI certification.',
+      canonicalUrl: `${SITE_ORIGIN}${route.path}`,
+      noindex: true,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Course Overview',
+      },
+    };
+  }
+
+  if (route.page === 'module-player') {
+    return {
+      title: 'Module Player | Xenosis IT Solutions',
+      description: 'Study self-paced AI certification module lessons.',
+      canonicalUrl: `${SITE_ORIGIN}${route.path}`,
+      noindex: true,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Module Player',
+      },
+    };
+  }
+
+  if (route.page === 'module-test') {
+    return {
+      title: 'Module Assessment | Xenosis IT Solutions',
+      description: 'Complete the module assessment to unlock the next stage.',
+      canonicalUrl: `${SITE_ORIGIN}${route.path}`,
+      noindex: true,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Module Assessment',
+      },
+    };
+  }
+
+  if (route.page === 'course-certificate') {
+    return {
+      title: 'Course Certificate | Xenosis IT Solutions',
+      description: 'View and download your Xenosis IT Solutions completion certificate.',
+      canonicalUrl: `${SITE_ORIGIN}${route.path}`,
+      noindex: true,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Course Certificate',
       },
     };
   }

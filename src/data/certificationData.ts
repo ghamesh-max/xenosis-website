@@ -22,7 +22,7 @@ export interface CertificationFaqItem {
 
 export const DEFAULT_CERTIFICATION_COURSE = {
   id: FREE_AI_CERT_COURSE_ID,
-  title: 'Free AI Certification',
+  title: 'AI for All: From Basics to GenAI Practice',
   subtitle: 'Master practical AI fundamentals, Generative AI workflows, and real-world deployment — earn a verified certificate from Xenosis IT Solutions.',
   price: 999,
   offerPrice: 0,

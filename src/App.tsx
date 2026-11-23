@@ -18,8 +18,14 @@ import { ConsultationModal } from './components/ConsultationModal';
 import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { TermsAndConditionsPage } from './components/TermsAndConditionsPage';
 import { FreeAiCertificatePage } from './components/FreeAiCertificatePage';
-import { FreeAiCertificationLandingPage } from './components/FreeAiCertificationLandingPage';
-import { EnrollPlaceholderPage, MyCoursesPlaceholderPage } from './components/PhasePlaceholderPages';
+import { EnrollPage } from './components/EnrollPage';
+import { MyCoursesPage } from './components/MyCoursesPage';
+import { CourseDetailPage } from './components/CourseDetailPage';
+import { ModulePlayerPage } from './components/ModulePlayerPage';
+import {
+  ModuleTestPlaceholderPage,
+  CertificatePlaceholderPage,
+} from './components/Phase3PlaceholderPages';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { NotFoundPage } from './components/NotFoundPage';
 import { LoadingScreen } from './components/LoadingScreen';
@@ -184,21 +190,49 @@ function AppShell() {
           <ServiceDetailPage service={getServiceBySlug(route.slug)} onNavigate={navigate} />
         )}
 
-        {route.page === 'free-ai-certificate' && <FreeAiCertificatePage />}
-
-        {route.page === 'free-ai-certification' && (
-          <FreeAiCertificationLandingPage onNavigate={navigate} />
-        )}
+        {route.page === 'free-ai-certificate' && <FreeAiCertificatePage onNavigate={navigate} />}
 
         {route.page === 'enroll' && (
           <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
-            <EnrollPlaceholderPage courseId={route.courseId} onNavigate={navigate} />
+            <EnrollPage courseId={route.courseId} onNavigate={navigate} />
           </ProtectedRoute>
         )}
 
         {route.page === 'my-courses' && (
           <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
-            <MyCoursesPlaceholderPage onNavigate={navigate} />
+            <MyCoursesPage onNavigate={navigate} />
+          </ProtectedRoute>
+        )}
+
+        {route.page === 'course-detail' && (
+          <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
+            <CourseDetailPage courseId={route.courseId} onNavigate={navigate} />
+          </ProtectedRoute>
+        )}
+
+        {route.page === 'module-player' && (
+          <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
+            <ModulePlayerPage
+              courseId={route.courseId}
+              moduleId={route.moduleId}
+              onNavigate={navigate}
+            />
+          </ProtectedRoute>
+        )}
+
+        {route.page === 'module-test' && (
+          <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
+            <ModuleTestPlaceholderPage
+              courseId={route.courseId}
+              moduleId={route.moduleId}
+              onNavigate={navigate}
+            />
+          </ProtectedRoute>
+        )}
+
+        {route.page === 'course-certificate' && (
+          <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
+            <CertificatePlaceholderPage courseId={route.courseId} onNavigate={navigate} />
           </ProtectedRoute>
         )}
 

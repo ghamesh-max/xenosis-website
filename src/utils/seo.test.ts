@@ -45,7 +45,7 @@ test('terms page SEO includes BreadcrumbList and is indexable', () => {
   assert.ok(types.includes('BreadcrumbList'));
 });
 
-test('free AI certificate page SEO includes Course and BreadcrumbList and is indexable', () => {
+test('free AI certificate page SEO includes Course, FAQPage, and BreadcrumbList and is indexable', () => {
   const seo = buildPageSEO(matchRoute(ROUTE_PATHS.FREE_AI_CERTIFICATE));
   assert.equal(seo.noindex, false);
   assert.equal(seo.canonicalUrl, 'https://xenosis.in/free-ai-certificate');
@@ -53,24 +53,17 @@ test('free AI certificate page SEO includes Course and BreadcrumbList and is ind
   const graph = (seo.jsonLd['@graph'] as Array<Record<string, unknown>>) || [];
   const types = graph.map((node) => node['@type']);
   assert.ok(types.includes('Course'));
-  assert.ok(types.includes('BreadcrumbList'));
-});
-
-test('free AI certification landing page SEO includes Course, FAQPage, and BreadcrumbList and is indexable', () => {
-  const seo = buildPageSEO(matchRoute(ROUTE_PATHS.FREE_AI_CERTIFICATION));
-  assert.equal(seo.noindex, false);
-  assert.equal(seo.canonicalUrl, 'https://xenosis.in/free-ai-certification');
-  assert.ok(seo.title.includes('Free AI Certification'));
-  const graph = (seo.jsonLd['@graph'] as Array<Record<string, unknown>>) || [];
-  const types = graph.map((node) => node['@type']);
-  assert.ok(types.includes('Course'));
   assert.ok(types.includes('FAQPage'));
   assert.ok(types.includes('BreadcrumbList'));
 });
 
-test('protected enrollment and my-courses routes set noindex true', () => {
+test('protected enrollment, my-courses, course player, test, and certificate routes set noindex true', () => {
   assert.equal(buildPageSEO(matchRoute('/enroll/free-ai-certification')).noindex, true);
   assert.equal(buildPageSEO(matchRoute(ROUTE_PATHS.MY_COURSES)).noindex, true);
+  assert.equal(buildPageSEO(matchRoute('/course/free-ai-certification')).noindex, true);
+  assert.equal(buildPageSEO(matchRoute('/course/free-ai-certification/module/module-1')).noindex, true);
+  assert.equal(buildPageSEO(matchRoute('/course/free-ai-certification/module/module-1/test')).noindex, true);
+  assert.equal(buildPageSEO(matchRoute('/course/free-ai-certification/certificate')).noindex, true);
 });
 
 test('404 route sets noindex true', () => {

@@ -13,7 +13,7 @@ interface ProtectedRouteProps {
 /**
  * Route guard for authenticated certification pages.
  * Unauthenticated visitors are saved in pendingRedirect and sent to
- * /free-ai-certification with a friendly sign-in prompt, then returned
+ * /free-ai-certificate with a friendly sign-in prompt, then returned
  * automatically after Google sign-in.
  */
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
@@ -40,7 +40,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
       title: 'Sign in required',
       message: 'Please sign in with Google to continue to your requested page.',
     });
-    onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATION);
+    onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE);
   }, [loading, user, currentPath, setPendingRedirect, showToast, onNavigate]);
 
   if (loading) {

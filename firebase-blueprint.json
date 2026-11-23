@@ -10,6 +10,12 @@
           "maxLength": 120,
           "description": "Display name from Google account."
         },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Learner certificate full name captured during enrollment."
+        },
         "email": {
           "type": "string",
           "format": "email",
@@ -23,9 +29,10 @@
         },
         "mobile": {
           "type": "string",
-          "maxLength": 20,
-          "pattern": "^(\\+?91[-\\s]?)?[6-9]\\d{9}$",
-          "description": "Optional Indian mobile number collected during enrollment."
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[6-9]\\d{9}$",
+          "description": "10-digit Indian mobile number collected during enrollment."
         },
         "createdAt": {
           "type": "string",
@@ -149,7 +156,8 @@
         },
         "fullName": {
           "type": "string",
-          "maxLength": 120,
+          "minLength": 2,
+          "maxLength": 100,
           "description": "Learner name printed on the certificate."
         },
         "email": {
@@ -160,11 +168,14 @@
         },
         "mobile": {
           "type": "string",
-          "maxLength": 20,
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[6-9]\\d{9}$",
           "description": "10-digit Indian mobile number."
         },
         "inspiration": {
           "type": "string",
+          "minLength": 1,
           "maxLength": 300,
           "description": "Short note on what inspired enrollment."
         },
@@ -175,16 +186,17 @@
         },
         "education": {
           "type": "string",
+          "minLength": 1,
           "maxLength": 160,
           "description": "Student current education."
         },
         "experience": {
-          "type": "string",
-          "maxLength": 60,
-          "description": "Working professional years of experience."
+          "type": "number",
+          "description": "Working professional years of experience (0-60)."
         },
         "designation": {
           "type": "string",
+          "minLength": 1,
           "maxLength": 120,
           "description": "Working professional job title."
         },
@@ -205,6 +217,16 @@
           "type": "string",
           "enum": ["not_started", "in_progress", "completed"],
           "description": "Server-maintained course progress state."
+        },
+        "readModules": {
+          "type": "array",
+          "description": "Client-updated list of module IDs marked as read by the learner."
+        },
+        "lastModuleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Client-updated last opened module ID for self-paced resume."
         },
         "certificateId": {
           "type": "string",

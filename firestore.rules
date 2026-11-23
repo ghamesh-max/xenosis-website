@@ -41,18 +41,31 @@ service cloud.firestore {
       );
     }
 
+    function isCourseOpenForEnrollment(courseId) {
+      let courseDoc = get(/databases/$(database)/documents/courses/$(courseId));
+      return courseDoc != null &&
+        courseDoc.data != null &&
+        courseDoc.data.status == 'published' &&
+        (
+          !('offerEndsAt' in courseDoc.data) ||
+          !(courseDoc.data.offerEndsAt is timestamp) ||
+          courseDoc.data.offerEndsAt > request.time
+        );
+    }
+
     // -------------------------------------------------------------------------
     // Entity Validation Blueprints (Anti-Update-Gap)
     // -------------------------------------------------------------------------
     function isValidUserProfile(data) {
       return data.keys().hasAll(['name', 'email', 'photoURL', 'createdAt']) &&
-        data.keys().hasOnly(['name', 'email', 'photoURL', 'mobile', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'fullName', 'email', 'photoURL', 'mobile', 'createdAt', 'updatedAt']) &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        (!('fullName' in data) || (data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100)) &&
         data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
         data.email == request.auth.token.email &&
         data.photoURL is string && data.photoURL.size() <= 1000 &&
         data.createdAt is timestamp &&
-        (!('mobile' in data) || (data.mobile is string && data.mobile.size() <= 20)) &&
+        (!('mobile' in data) || (data.mobile is string && data.mobile.size() == 10 && data.mobile.matches('^[6-9][0-9]{9}$'))) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
@@ -101,18 +114,54 @@ service cloud.firestore {
         data.uid is string && data.uid == request.auth.uid &&
         data.courseId is string && isValidId(data.courseId) &&
         enrollmentId == (request.auth.uid + '_' + data.courseId) &&
-        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
         data.email is string && data.email == request.auth.token.email && data.email.size() <= 254 &&
-        data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 20 &&
+        data.mobile is string && data.mobile.size() == 10 && data.mobile.matches('^[6-9][0-9]{9}$') &&
         data.inspiration is string && data.inspiration.size() >= 1 && data.inspiration.size() <= 300 &&
-        data.status in ['student', 'professional'] &&
-        (!('education' in data) || (data.education is string && data.education.size() <= 160)) &&
-        (!('experience' in data) || (data.experience is string && data.experience.size() <= 60)) &&
-        (!('designation' in data) || (data.designation is string && data.designation.size() <= 120)) &&
+        (
+          (
+            data.status == 'student' &&
+            'education' in data &&
+            data.education is string &&
+            data.education.size() >= 1 &&
+            data.education.size() <= 160 &&
+            !('experience' in data) &&
+            !('designation' in data)
+          ) ||
+          (
+            data.status == 'professional' &&
+            'experience' in data &&
+            data.experience is number &&
+            data.experience >= 0 &&
+            data.experience <= 60 &&
+            'designation' in data &&
+            data.designation is string &&
+            data.designation.size() >= 1 &&
+            data.designation.size() <= 120 &&
+            !('education' in data)
+          )
+        ) &&
         data.enrolledAt == request.time &&
         data.progressPercent == 0 &&
         data.completedModules is list && data.completedModules.size() == 0 &&
         data.courseStatus == 'not_started';
+    }
+
+    // Phase 3: Client-side learner reading progress (strictly readModules & lastModuleId)
+    function isValidEnrollmentReadingState(data) {
+      return data.keys().hasOnly([
+          'uid', 'courseId', 'fullName', 'email', 'mobile',
+          'inspiration', 'status', 'education', 'experience', 'designation',
+          'enrolledAt', 'progressPercent', 'completedModules', 'courseStatus',
+          'readModules', 'lastModuleId', 'certificateId'
+        ]) &&
+        data.uid is string && isValidId(data.uid) &&
+        (!('readModules' in data) || (
+          data.readModules is list &&
+          data.readModules.size() <= 100 &&
+          (data.readModules.size() == 0 || (data.readModules[0] is string && isValidId(data.readModules[0])))
+        )) &&
+        (!('lastModuleId' in data) || (data.lastModuleId is string && isValidId(data.lastModuleId)));
     }
 
     // -------------------------------------------------------------------------
@@ -143,7 +192,7 @@ service cloud.firestore {
             isOwner(uid) &&
             incoming().createdAt == existing().createdAt &&
             incoming().email == existing().email &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'photoURL', 'mobile', 'updatedAt']) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'fullName', 'photoURL', 'mobile', 'updatedAt']) &&
             (!('updatedAt' in incoming()) || incoming().updatedAt == request.time)
           )
         );
@@ -191,7 +240,7 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // Enrollments Collection (Owner read/create; progress fields server-only)
+    // Enrollments Collection (Owner read/create; client may only update readModules & lastModuleId)
     // -------------------------------------------------------------------------
     match /enrollments/{enrollmentId} {
       allow get: if isValidId(enrollmentId) && (
@@ -207,10 +256,21 @@ service cloud.firestore {
       allow create: if isVerifiedUser() &&
         isValidId(enrollmentId) &&
         isValidEnrollmentCreate(incoming(), enrollmentId) &&
-        exists(/databases/$(database)/documents/courses/$(incoming().courseId));
+        exists(/databases/$(database)/documents/courses/$(incoming().courseId)) &&
+        isCourseOpenForEnrollment(incoming().courseId);
 
-      // Progress, completion, and certificateId are strictly Cloud Functions only
-      allow update: if false;
+      // Client may ONLY update readModules and lastModuleId; progressPercent, completedModules, courseStatus, certificateId are strictly server-only
+      allow update: if isVerifiedUser() &&
+        isValidId(enrollmentId) &&
+        isValidEnrollmentReadingState(incoming()) && (
+          isAdmin() || (
+            isOwner(existing().uid) &&
+            incoming().uid == existing().uid &&
+            incoming().courseId == existing().courseId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['readModules', 'lastModuleId'])
+          )
+        );
+
       allow delete: if false;
     }
 

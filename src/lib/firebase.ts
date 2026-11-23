@@ -1,14 +1,37 @@
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, Auth } from 'firebase/auth';
-import { getFirestore, doc, getDocFromServer, Firestore } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  doc,
+  getDocFromServer,
+  Firestore,
+} from 'firebase/firestore';
 import appletConfig from '../../firebase-applet-config.json';
+
+/**
+ * Normalizes a Firestore database ID from environment variables or config.
+ * Cloud Firestore's default database is "(default)" (omitting the databaseId arg);
+ * passing the bare string "default" causes Firestore to return 5 NOT_FOUND and
+ * report "the client is offline".
+ */
+export function normalizeFirestoreDatabaseId(rawId?: string | null): string | undefined {
+  if (!rawId) return undefined;
+  const trimmed = rawId.trim();
+  if (!trimmed) return undefined;
+  const lower = trimmed.toLowerCase();
+  if (lower === 'default' || lower === '(default)') {
+    return undefined;
+  }
+  return trimmed;
+}
 
 /**
  * Firebase initialization supporting VITE_FIREBASE_* environment variables
  * (for external deployments / local .env) with automatic fallback to the
  * provisioned firebase-applet-config.json in AI Studio.
  */
-const env = import.meta.env;
+const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 const hasEnvConfig = Boolean(env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_PROJECT_ID);
 
 const firebaseConfig = hasEnvConfig
@@ -31,13 +54,23 @@ const firebaseConfig = hasEnvConfig
 
 export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
-const databaseId = hasEnvConfig
-  ? env.VITE_FIREBASE_DATABASE_ID || undefined
-  : appletConfig.firestoreDatabaseId || undefined;
+// Connect to the (default) Firestore database unless VITE_FIREBASE_DATABASE_ID explicitly specifies a named DB.
+const databaseId = normalizeFirestoreDatabaseId(env.VITE_FIREBASE_DATABASE_ID);
 
 export const app: FirebaseApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 export const auth: Auth = getAuth(app);
-export const db: Firestore = databaseId ? getFirestore(app, databaseId) : getFirestore(app);
+
+function initFirestoreClient(firebaseApp: FirebaseApp, dbId?: string): Firestore {
+  try {
+    return dbId
+      ? initializeFirestore(firebaseApp, { experimentalAutoDetectLongPolling: true }, dbId)
+      : initializeFirestore(firebaseApp, { experimentalAutoDetectLongPolling: true });
+  } catch {
+    return dbId ? getFirestore(firebaseApp, dbId) : getFirestore(firebaseApp);
+  }
+}
+
+export const db: Firestore = initFirestoreClient(app, databaseId);
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });

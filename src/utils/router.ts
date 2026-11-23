@@ -11,13 +11,28 @@ export const ROUTE_PATHS = {
   AGENTIC_AI: '/services/agentic-ai-development',
   DEV_TO_DEPLOYMENT: '/services/development-to-deployment',
   FREE_AI_CERTIFICATE: '/free-ai-certificate',
-  FREE_AI_CERTIFICATION: '/free-ai-certification',
   MY_COURSES: '/my-courses',
   TERMS: '/terms-and-conditions',
 } as const;
 
 export function getEnrollPath(courseId: string): string {
   return `/enroll/${encodeURIComponent(courseId)}`;
+}
+
+export function getCoursePath(courseId: string): string {
+  return `/course/${encodeURIComponent(courseId)}`;
+}
+
+export function getModulePath(courseId: string, moduleId: string): string {
+  return `/course/${encodeURIComponent(courseId)}/module/${encodeURIComponent(moduleId)}`;
+}
+
+export function getModuleTestPath(courseId: string, moduleId: string): string {
+  return `/course/${encodeURIComponent(courseId)}/module/${encodeURIComponent(moduleId)}/test`;
+}
+
+export function getCertificatePath(courseId: string): string {
+  return `/course/${encodeURIComponent(courseId)}/certificate`;
 }
 
 export const SERVICE_SLUGS = [
@@ -34,9 +49,12 @@ export type RouteMatch =
   | { page: 'home'; path: '/' }
   | { page: 'service'; path: string; slug: ServiceSlug }
   | { page: 'free-ai-certificate'; path: '/free-ai-certificate' }
-  | { page: 'free-ai-certification'; path: '/free-ai-certification' }
   | { page: 'enroll'; path: string; courseId: string }
   | { page: 'my-courses'; path: '/my-courses' }
+  | { page: 'course-detail'; path: string; courseId: string }
+  | { page: 'module-player'; path: string; courseId: string; moduleId: string }
+  | { page: 'module-test'; path: string; courseId: string; moduleId: string }
+  | { page: 'course-certificate'; path: string; courseId: string }
   | { page: 'terms'; path: '/terms-and-conditions' }
   | { page: 'not-found'; path: string };
 
@@ -62,12 +80,8 @@ export function matchRoute(pathname: string): RouteMatch {
     return { page: 'home', path: '/' };
   }
 
-  if (normalized === ROUTE_PATHS.FREE_AI_CERTIFICATE) {
+  if (normalized === ROUTE_PATHS.FREE_AI_CERTIFICATE || normalized === '/free-ai-certification') {
     return { page: 'free-ai-certificate', path: '/free-ai-certificate' };
-  }
-
-  if (normalized === ROUTE_PATHS.FREE_AI_CERTIFICATION) {
-    return { page: 'free-ai-certification', path: '/free-ai-certification' };
   }
 
   if (normalized === ROUTE_PATHS.MY_COURSES) {
@@ -78,6 +92,43 @@ export function matchRoute(pathname: string): RouteMatch {
     const courseId = normalized.slice('/enroll/'.length);
     if (courseId && /^[a-zA-Z0-9_-]{1,100}$/.test(courseId)) {
       return { page: 'enroll', path: normalized, courseId };
+    }
+  }
+
+  if (normalized.startsWith('/course/')) {
+    const segments = normalized.slice('/course/'.length).split('/');
+    const validId = /^[a-zA-Z0-9_-]{1,100}$/;
+
+    if (segments.length === 1 && validId.test(segments[0])) {
+      return { page: 'course-detail', path: normalized, courseId: segments[0] };
+    }
+
+    if (segments.length === 2 && validId.test(segments[0]) && segments[1] === 'certificate') {
+      return { page: 'course-certificate', path: normalized, courseId: segments[0] };
+    }
+
+    if (segments.length === 3 && validId.test(segments[0]) && segments[1] === 'module' && validId.test(segments[2])) {
+      return {
+        page: 'module-player',
+        path: normalized,
+        courseId: segments[0],
+        moduleId: segments[2],
+      };
+    }
+
+    if (
+      segments.length === 4 &&
+      validId.test(segments[0]) &&
+      segments[1] === 'module' &&
+      validId.test(segments[2]) &&
+      segments[3] === 'test'
+    ) {
+      return {
+        page: 'module-test',
+        path: normalized,
+        courseId: segments[0],
+        moduleId: segments[2],
+      };
     }
   }
 

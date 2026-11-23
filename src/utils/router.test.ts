@@ -40,9 +40,9 @@ test('matchRoute resolves home, all 5 service pages, terms, and 404', () => {
     page: 'free-ai-certificate',
     path: '/free-ai-certificate',
   });
-  assert.deepEqual(matchRoute(ROUTE_PATHS.FREE_AI_CERTIFICATION), {
-    page: 'free-ai-certification',
-    path: '/free-ai-certification',
+  assert.deepEqual(matchRoute('/free-ai-certification'), {
+    page: 'free-ai-certificate',
+    path: '/free-ai-certificate',
   });
   assert.deepEqual(matchRoute(ROUTE_PATHS.MY_COURSES), {
     page: 'my-courses',
@@ -51,6 +51,28 @@ test('matchRoute resolves home, all 5 service pages, terms, and 404', () => {
   assert.deepEqual(matchRoute('/enroll/free-ai-certification'), {
     page: 'enroll',
     path: '/enroll/free-ai-certification',
+    courseId: 'free-ai-certification',
+  });
+  assert.deepEqual(matchRoute('/course/free-ai-certification'), {
+    page: 'course-detail',
+    path: '/course/free-ai-certification',
+    courseId: 'free-ai-certification',
+  });
+  assert.deepEqual(matchRoute('/course/free-ai-certification/module/module-1'), {
+    page: 'module-player',
+    path: '/course/free-ai-certification/module/module-1',
+    courseId: 'free-ai-certification',
+    moduleId: 'module-1',
+  });
+  assert.deepEqual(matchRoute('/course/free-ai-certification/module/module-1/test'), {
+    page: 'module-test',
+    path: '/course/free-ai-certification/module/module-1/test',
+    courseId: 'free-ai-certification',
+    moduleId: 'module-1',
+  });
+  assert.deepEqual(matchRoute('/course/free-ai-certification/certificate'), {
+    page: 'course-certificate',
+    path: '/course/free-ai-certification/certificate',
     courseId: 'free-ai-certification',
   });
   assert.deepEqual(matchRoute(ROUTE_PATHS.TERMS), {

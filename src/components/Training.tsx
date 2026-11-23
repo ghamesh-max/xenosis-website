@@ -98,11 +98,11 @@ export const Training: React.FC<TrainingProps> = ({ onEnquireTraining, onNavigat
               </button>
 
               <a
-                href={ROUTE_PATHS.FREE_AI_CERTIFICATION}
+                href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
                 onClick={(e) => {
                   if (onNavigate) {
                     e.preventDefault();
-                    onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATION);
+                    onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE);
                   }
                 }}
                 className="px-5 py-3.5 text-sm font-semibold text-white bg-[#191b22] hover:bg-[#232630] border border-[#2f3445] hover:border-[#ea1d24]/60 rounded-lg transition-colors inline-flex items-center gap-2 subtle-lift"

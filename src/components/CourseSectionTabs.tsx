@@ -11,6 +11,8 @@ interface CourseSectionTabsProps {
   headerHeight: number;
   onSelectTab: (id: string) => void;
   onEnroll: () => void;
+  enrollLabel?: string;
+  enrollDisabled?: boolean;
   onHeightChange?: (height: number) => void;
 }
 
@@ -25,6 +27,8 @@ export const CourseSectionTabs: React.FC<CourseSectionTabsProps> = ({
   headerHeight,
   onSelectTab,
   onEnroll,
+  enrollLabel = 'Enroll Now',
+  enrollDisabled = false,
   onHeightChange,
 }) => {
   const barRef = useRef<HTMLDivElement>(null);
@@ -184,9 +188,10 @@ export const CourseSectionTabs: React.FC<CourseSectionTabsProps> = ({
             <button
               type="button"
               onClick={onEnroll}
-              className="px-4 sm:px-5 py-2 sm:py-2.5 text-xs font-semibold tracking-wide text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-sm subtle-lift cursor-pointer"
+              disabled={enrollDisabled}
+              className="px-4 sm:px-5 py-2 sm:py-2.5 text-xs font-semibold tracking-wide text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-sm subtle-lift cursor-pointer"
             >
-              Enroll Now
+              {enrollLabel}
             </button>
           </div>
         </div>
