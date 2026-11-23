@@ -1,11 +1,13 @@
 import React from 'react';
-import { GraduationCap, Award, BookOpen, Users, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { GraduationCap, Award, BookOpen, Users, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import { ROUTE_PATHS } from '../utils/router';
 
 interface TrainingProps {
   onEnquireTraining: () => void;
+  onNavigate?: (to: string) => void;
 }
 
-export const Training: React.FC<TrainingProps> = ({ onEnquireTraining }) => {
+export const Training: React.FC<TrainingProps> = ({ onEnquireTraining, onNavigate }) => {
   const tracks = [
     {
       title: 'Full-Stack Web Engineering',
@@ -85,14 +87,30 @@ export const Training: React.FC<TrainingProps> = ({ onEnquireTraining }) => {
               </div>
             </div>
 
-            <div className="pt-4">
+            <div className="pt-4 flex flex-wrap items-center gap-3">
               <button
+                type="button"
                 onClick={onEnquireTraining}
                 className="px-6 py-3.5 text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] rounded-lg transition-colors flex items-center gap-2 subtle-lift shadow-sm cursor-pointer"
               >
                 <span>Enquire About Training</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+
+              <a
+                href={ROUTE_PATHS.FREE_AI_CERTIFICATION}
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATION);
+                  }
+                }}
+                className="px-5 py-3.5 text-sm font-semibold text-white bg-[#191b22] hover:bg-[#232630] border border-[#2f3445] hover:border-[#ea1d24]/60 rounded-lg transition-colors inline-flex items-center gap-2 subtle-lift"
+              >
+                <Sparkles className="w-4 h-4 text-[#ea1d24]" aria-hidden="true" />
+                <span>Free AI Certification</span>
+                <span className="text-xs font-mono text-emerald-400">FREE</span>
+              </a>
             </div>
           </div>
 

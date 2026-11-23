@@ -40,6 +40,19 @@ test('matchRoute resolves home, all 5 service pages, terms, and 404', () => {
     page: 'free-ai-certificate',
     path: '/free-ai-certificate',
   });
+  assert.deepEqual(matchRoute(ROUTE_PATHS.FREE_AI_CERTIFICATION), {
+    page: 'free-ai-certification',
+    path: '/free-ai-certification',
+  });
+  assert.deepEqual(matchRoute(ROUTE_PATHS.MY_COURSES), {
+    page: 'my-courses',
+    path: '/my-courses',
+  });
+  assert.deepEqual(matchRoute('/enroll/free-ai-certification'), {
+    page: 'enroll',
+    path: '/enroll/free-ai-certification',
+    courseId: 'free-ai-certification',
+  });
   assert.deepEqual(matchRoute(ROUTE_PATHS.TERMS), {
     page: 'terms',
     path: '/terms-and-conditions',

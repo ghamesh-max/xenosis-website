@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useId } from 'react';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, BookOpen, LogOut } from 'lucide-react';
 import { servicesData } from '../data/servicesData';
 import { ROUTE_PATHS, isNavItemActive } from '../utils/router';
+import { useAuth } from '../context/AuthContext';
 
 const AiReadySparkleIcon: React.FC = () => {
   const gradientId = useId();
@@ -34,14 +35,22 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenConsultation }) => {
+  const { user, signOut } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
   const isDropdownOpenRef = useRef(false);
   const hoverOpenedAtRef = useRef<number>(0);
   const closeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [user?.photoURL]);
 
   const setDropdownOpen = (next: boolean | ((prev: boolean) => boolean)) => {
     const resolved = typeof next === 'function' ? next(isDropdownOpenRef.current) : next;
@@ -88,18 +97,22 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close desktop dropdown on outside click or Escape key
+  // Close desktop dropdowns on outside click or Escape key
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setDropdownOpen(false);
         hoverOpenedAtRef.current = 0;
       }
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setUserMenuOpen(false);
+      }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setDropdownOpen(false);
         hoverOpenedAtRef.current = 0;
+        setUserMenuOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -118,12 +131,21 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
     e.preventDefault();
     setDropdownOpen(false);
     hoverOpenedAtRef.current = 0;
+    setUserMenuOpen(false);
     setMobileMenuOpen(false);
     onNavigate(to);
   };
 
+  const handleSignOut = async () => {
+    setUserMenuOpen(false);
+    setMobileMenuOpen(false);
+    await signOut();
+  };
+
+  const userInitial = (user?.displayName || user?.email || 'U').trim().charAt(0).toUpperCase();
   const homeActive = isNavItemActive(currentPath, 'home');
   const servicesActive = isNavItemActive(currentPath, 'services');
+  const certificationActive = currentPath === ROUTE_PATHS.FREE_AI_CERTIFICATION;
 
   return (
     <header
@@ -155,9 +177,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
             </div>
           </a>
 
-          {/* Zone 2: Primary Nav Links (Home, Services dropdown, About, Contact) */}
+          {/* Zone 2: Primary Nav Links (Home, Services dropdown, AI Certification, Training, About, Contact) */}
           <nav
-            className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-neutral-300"
+            className="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium text-neutral-300"
             aria-label="Desktop Navigation"
           >
             <a
@@ -247,6 +269,22 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
             </div>
 
             <a
+              href={ROUTE_PATHS.FREE_AI_CERTIFICATION}
+              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.FREE_AI_CERTIFICATION)}
+              aria-current={certificationActive ? 'page' : undefined}
+              className={`hover:text-white transition-colors duration-150 whitespace-nowrap py-1 relative group ${
+                certificationActive ? 'text-white' : ''
+              }`}
+            >
+              AI Certification
+              <span
+                className={`absolute bottom-0 left-0 h-[2px] bg-[#ea1d24] transition-all duration-200 ${
+                  certificationActive ? 'w-full' : 'w-0 group-hover:w-full'
+                }`}
+              />
+            </a>
+
+            <a
               href="/#training"
               onClick={(e) => handleLinkClick(e, '/#training')}
               className="hover:text-white transition-colors duration-150 whitespace-nowrap py-1 relative group"
@@ -274,13 +312,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
             </a>
           </nav>
 
-          {/* Zone 3: Action Buttons */}
-          <div className="hidden lg:flex items-center gap-2.5 xl:gap-3 shrink-0">
+          {/* Zone 3: Action Buttons + Signed-in User Avatar Dropdown */}
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             <a
               href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
               onClick={(e) => handleLinkClick(e, ROUTE_PATHS.FREE_AI_CERTIFICATE)}
               aria-current={currentPath === ROUTE_PATHS.FREE_AI_CERTIFICATE ? 'page' : undefined}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-normal tracking-[-0.01em] text-[#141414] bg-white hover:bg-[#f7f4ff] active:bg-[#efe9ff] border-[1.5px] border-[#744CBF] rounded-[10px] transition-colors whitespace-nowrap shrink-0 shadow-sm subtle-lift cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-[13px] font-normal tracking-[-0.01em] text-[#141414] bg-white hover:bg-[#f7f4ff] active:bg-[#efe9ff] border-[1.5px] border-[#744CBF] rounded-[10px] transition-colors whitespace-nowrap shrink-0 shadow-sm subtle-lift cursor-pointer"
             >
               <AiReadySparkleIcon />
               <span>Become AI ready</span>
@@ -289,10 +327,68 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
             <button
               type="button"
               onClick={onOpenConsultation}
-              className="px-4 xl:px-5 py-2.5 text-xs font-semibold tracking-wide text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-sm subtle-lift cursor-pointer"
+              className="px-3.5 xl:px-5 py-2.5 text-xs font-semibold tracking-wide text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-sm subtle-lift cursor-pointer"
             >
               Get a Free Consultation
             </button>
+
+            {user && (
+              <div ref={userMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((prev) => !prev)}
+                  aria-expanded={userMenuOpen}
+                  aria-haspopup="menu"
+                  aria-label="Account menu"
+                  className="w-9 h-9 rounded-full overflow-hidden border-2 border-[#2d3242] hover:border-[#ea1d24] transition-colors flex items-center justify-center bg-[#1a1d27] text-xs font-bold text-white shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ea1d24] focus-visible:outline-offset-2"
+                >
+                  {user.photoURL && !avatarLoadError ? (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName || 'User profile'}
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarLoadError(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span>{userInitial}</span>
+                  )}
+                </button>
+
+                {userMenuOpen && (
+                  <div
+                    role="menu"
+                    aria-label="User account menu"
+                    className="absolute right-0 top-full mt-2 w-60 bg-[#14161e] border border-[#262a37] rounded-xl shadow-2xl py-2 z-50"
+                  >
+                    <div className="px-4 py-2.5 border-b border-[#232733]">
+                      <p className="text-sm font-semibold text-white truncate">
+                        {user.displayName || 'Learner'}
+                      </p>
+                      <p className="text-xs text-neutral-400 truncate">{user.email}</p>
+                    </div>
+                    <a
+                      href={ROUTE_PATHS.MY_COURSES}
+                      role="menuitem"
+                      onClick={(e) => handleLinkClick(e, ROUTE_PATHS.MY_COURSES)}
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-neutral-200 hover:bg-[#1a1d27] hover:text-white transition-colors"
+                    >
+                      <BookOpen className="w-4 h-4 text-[#ea1d24]" aria-hidden="true" />
+                      <span>My Courses</span>
+                    </a>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void handleSignOut()}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-neutral-300 hover:bg-[#1a1d27] hover:text-white transition-colors text-left cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4 text-neutral-400" aria-hidden="true" />
+                      <span>Sign out</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Mobile Menu Trigger */}
@@ -359,6 +455,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
             </div>
 
             <a
+              href={ROUTE_PATHS.FREE_AI_CERTIFICATION}
+              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.FREE_AI_CERTIFICATION)}
+              className={`text-base font-medium py-1.5 transition-colors ${
+                certificationActive ? 'text-[#ea1d24]' : 'text-neutral-200 hover:text-[#ea1d24]'
+              }`}
+            >
+              AI Certification
+            </a>
+
+            <a
               href="/#training"
               onClick={(e) => handleLinkClick(e, '/#training')}
               className="text-base font-medium text-neutral-200 hover:text-[#ea1d24] py-1.5 transition-colors"
@@ -381,6 +487,48 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
               Contact
             </a>
           </nav>
+
+          {user && (
+            <div className="pt-3 border-t border-[#232630] space-y-2.5">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full overflow-hidden border border-[#2d3242] bg-[#1a1d27] flex items-center justify-center text-xs font-bold text-white shrink-0">
+                  {user.photoURL && !avatarLoadError ? (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName || 'User profile'}
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarLoadError(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span>{userInitial}</span>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-white truncate">{user.displayName || 'Learner'}</p>
+                  <p className="text-xs text-neutral-400 truncate">{user.email}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={ROUTE_PATHS.MY_COURSES}
+                  onClick={(e) => handleLinkClick(e, ROUTE_PATHS.MY_COURSES)}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#1a1d27] hover:bg-[#232733] border border-[#2b3040] rounded-lg transition-colors"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-[#ea1d24]" aria-hidden="true" />
+                  <span>My Courses</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-neutral-300 hover:text-white bg-[#1a1d27] hover:bg-[#232733] border border-[#2b3040] rounded-lg transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Sign out</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="pt-3 border-t border-[#232630] flex flex-col gap-2.5">
             <a

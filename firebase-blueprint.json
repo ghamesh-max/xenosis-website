@@ -1,0 +1,236 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner profile created on first Google sign-in.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name from Google account."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified email address from Google account."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Avatar URL from Google account."
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(\\+?91[-\\s]?)?[6-9]\\d{9}$",
+          "description": "Optional Indian mobile number collected during enrollment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last profile update."
+        }
+      },
+      "required": ["name", "email", "photoURL", "createdAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Public certification course catalog record including pricing and limited-time offer metadata.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Course display title."
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "URL-safe course identifier."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Course overview copy."
+        },
+        "thumbnail": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Course cover image URL."
+        },
+        "price": {
+          "type": "number",
+          "description": "Regular fee in INR (e.g. 999)."
+        },
+        "offerPrice": {
+          "type": "number",
+          "description": "Discounted offer fee in INR (e.g. 0 for Free)."
+        },
+        "offerEndsAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore Timestamp indicating when the free limited-time offer expires."
+        },
+        "totalModules": {
+          "type": "number",
+          "description": "Number of learning modules."
+        },
+        "estimatedHours": {
+          "type": "number",
+          "description": "Estimated completion duration in hours."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"],
+          "description": "Publication visibility state."
+        }
+      },
+      "required": ["title", "slug", "price", "offerPrice", "offerEndsAt", "status"]
+    },
+    "CourseModule": {
+      "title": "CourseModule",
+      "description": "Individual learning module within a certification course.",
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "number",
+          "description": "1-indexed module sequence order."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Module title."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Brief module summary shown on the landing and course pages."
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 50000,
+          "description": "Structured module lesson content."
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional embedded video URL."
+        },
+        "passPercent": {
+          "type": "number",
+          "description": "Minimum passing score percentage (default 70)."
+        }
+      },
+      "required": ["order", "title", "summary", "passPercent"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Learner enrollment record linking a user to a certification course.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Owner Firebase Auth UID."
+        },
+        "courseId": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Enrolled course ID."
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Learner name printed on the certificate."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Learner email address."
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "10-digit Indian mobile number."
+        },
+        "inspiration": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Short note on what inspired enrollment."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["student", "professional"],
+          "description": "Learner current status."
+        },
+        "education": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Student current education."
+        },
+        "experience": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Working professional years of experience."
+        },
+        "designation": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Working professional job title."
+        },
+        "enrolledAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when enrolled."
+        },
+        "progressPercent": {
+          "type": "number",
+          "description": "Server-computed completion percentage (0-100)."
+        },
+        "completedModules": {
+          "type": "array",
+          "description": "Server-maintained list of completed module IDs."
+        },
+        "courseStatus": {
+          "type": "string",
+          "enum": ["not_started", "in_progress", "completed"],
+          "description": "Server-maintained course progress state."
+        },
+        "certificateId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Server-issued certificate ID once completed."
+        }
+      },
+      "required": ["uid", "courseId", "fullName", "email", "mobile", "inspiration", "status", "enrolledAt", "progressPercent", "completedModules", "courseStatus"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private learner profile documents containing PII (email, mobile), accessible only by the owner or an admin."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Certification course metadata including limited-time offer expiry timestamp (offerEndsAt)."
+    },
+    "/courses/{courseId}/modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/CourseModule" },
+      "description": "Course curriculum modules."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "User course enrollments keyed by {uid}_{courseId}."
+    }
+  }
+}

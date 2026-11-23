@@ -1,0 +1,238 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Helpers
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'ghameshrahangdale83@gmail.com'
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['name', 'email', 'photoURL', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'email', 'photoURL', 'mobile', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.email == request.auth.token.email &&
+        data.photoURL is string && data.photoURL.size() <= 1000 &&
+        data.createdAt is timestamp &&
+        (!('mobile' in data) || (data.mobile is string && data.mobile.size() <= 20)) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidCourse(data) {
+      return data.keys().hasAll(['title', 'slug', 'price', 'offerPrice', 'offerEndsAt', 'status']) &&
+        data.keys().hasOnly([
+          'title', 'slug', 'description', 'thumbnail',
+          'price', 'offerPrice', 'offerEndsAt',
+          'totalModules', 'estimatedHours', 'status'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 100 &&
+        data.slug.matches('^[a-z0-9-]+$') &&
+        data.price is number && data.price >= 0 &&
+        data.offerPrice is number && data.offerPrice >= 0 &&
+        data.offerEndsAt is timestamp &&
+        data.status in ['published', 'draft'] &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+        (!('thumbnail' in data) || (data.thumbnail is string && data.thumbnail.size() <= 1000)) &&
+        (!('totalModules' in data) || (data.totalModules is number && data.totalModules >= 0 && data.totalModules <= 100)) &&
+        (!('estimatedHours' in data) || (data.estimatedHours is number && data.estimatedHours >= 0 && data.estimatedHours <= 500));
+    }
+
+    function isValidModule(data) {
+      return data.keys().hasAll(['order', 'title', 'summary', 'passPercent']) &&
+        data.keys().hasOnly(['order', 'title', 'summary', 'content', 'videoUrl', 'passPercent']) &&
+        data.order is number && data.order >= 1 && data.order <= 100 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 600 &&
+        data.passPercent is number && data.passPercent >= 1 && data.passPercent <= 100 &&
+        (!('content' in data) || (data.content is string && data.content.size() <= 50000)) &&
+        (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 1000));
+    }
+
+    function isValidEnrollmentCreate(data, enrollmentId) {
+      return data.keys().hasAll([
+          'uid', 'courseId', 'fullName', 'email', 'mobile',
+          'inspiration', 'status', 'enrolledAt',
+          'progressPercent', 'completedModules', 'courseStatus'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'courseId', 'fullName', 'email', 'mobile',
+          'inspiration', 'status', 'education', 'experience', 'designation',
+          'enrolledAt', 'progressPercent', 'completedModules', 'courseStatus'
+        ]) &&
+        data.uid is string && data.uid == request.auth.uid &&
+        data.courseId is string && isValidId(data.courseId) &&
+        enrollmentId == (request.auth.uid + '_' + data.courseId) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.email is string && data.email == request.auth.token.email && data.email.size() <= 254 &&
+        data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 20 &&
+        data.inspiration is string && data.inspiration.size() >= 1 && data.inspiration.size() <= 300 &&
+        data.status in ['student', 'professional'] &&
+        (!('education' in data) || (data.education is string && data.education.size() <= 160)) &&
+        (!('experience' in data) || (data.experience is string && data.experience.size() <= 60)) &&
+        (!('designation' in data) || (data.designation is string && data.designation.size() <= 120)) &&
+        data.enrolledAt == request.time &&
+        data.progressPercent == 0 &&
+        data.completedModules is list && data.completedModules.size() == 0 &&
+        data.courseStatus == 'not_started';
+    }
+
+    // -------------------------------------------------------------------------
+    // Admins Registry (server-managed only)
+    // -------------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list, create, update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Users Collection (PII isolated to owner or admin)
+    // -------------------------------------------------------------------------
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isOwner(uid) &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isValidUserProfile(incoming()) && (
+          isAdmin() || (
+            isOwner(uid) &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'photoURL', 'mobile', 'updatedAt']) &&
+            (!('updatedAt' in incoming()) || incoming().updatedAt == request.time)
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Courses Collection (published course catalog & limited-time offer timer)
+    // -------------------------------------------------------------------------
+    match /courses/{courseId} {
+      allow get: if isValidId(courseId) && (
+        resource == null ||
+        !('status' in existing()) ||
+        existing().status == 'published' ||
+        isAdmin()
+      );
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isAdmin() && isValidId(courseId) && isValidCourse(incoming());
+      allow update: if isAdmin() && isValidId(courseId) && isValidCourse(incoming());
+      allow delete: if isAdmin() && isValidId(courseId);
+
+      // Course Modules (Master Gate on get; cost-safe resource check on list)
+      match /modules/{moduleId} {
+        allow get: if isValidId(courseId) && isValidId(moduleId) && (
+          isAdmin() || (
+            exists(/databases/$(database)/documents/courses/$(courseId)) && (
+              !('status' in get(/databases/$(database)/documents/courses/$(courseId)).data) ||
+              get(/databases/$(database)/documents/courses/$(courseId)).data.status == 'published'
+            )
+          )
+        );
+        allow list: if isAdmin() || (existing().order is number && existing().order >= 1);
+
+        allow create: if isAdmin() && isValidId(courseId) && isValidId(moduleId) && isValidModule(incoming());
+        allow update: if isAdmin() && isValidId(courseId) && isValidId(moduleId) && isValidModule(incoming());
+        allow delete: if isAdmin() && isValidId(courseId) && isValidId(moduleId);
+
+        // Question Bank: Strictly server-only (Cloud Functions / Admin SDK)
+        match /questions/{questionId} {
+          allow read, write: if false;
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Enrollments Collection (Owner read/create; progress fields server-only)
+    // -------------------------------------------------------------------------
+    match /enrollments/{enrollmentId} {
+      allow get: if isValidId(enrollmentId) && (
+        isAdmin() || (
+          isSignedIn() && (
+            (resource != null && existing().uid == request.auth.uid) ||
+            (resource == null && enrollmentId.matches('^' + request.auth.uid + '_[a-zA-Z0-9_\\-]+$'))
+          )
+        )
+      );
+      allow list: if isAdmin() || (isSignedIn() && existing().uid == request.auth.uid);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(enrollmentId) &&
+        isValidEnrollmentCreate(incoming(), enrollmentId) &&
+        exists(/databases/$(database)/documents/courses/$(incoming().courseId));
+
+      // Progress, completion, and certificateId are strictly Cloud Functions only
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Attempts, Certificates, Feedback (locked down for upcoming phases)
+    // -------------------------------------------------------------------------
+    match /attempts/{attemptId} {
+      allow get: if isValidId(attemptId) && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().uid == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    match /certificates/{certId} {
+      allow get: if isValidId(certId);
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /feedback/{feedbackId} {
+      allow get: if isValidId(feedbackId) && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid));
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}

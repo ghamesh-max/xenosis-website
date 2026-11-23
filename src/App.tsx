@@ -18,15 +18,21 @@ import { ConsultationModal } from './components/ConsultationModal';
 import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { TermsAndConditionsPage } from './components/TermsAndConditionsPage';
 import { FreeAiCertificatePage } from './components/FreeAiCertificatePage';
+import { FreeAiCertificationLandingPage } from './components/FreeAiCertificationLandingPage';
+import { EnrollPlaceholderPage, MyCoursesPlaceholderPage } from './components/PhasePlaceholderPages';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import { NotFoundPage } from './components/NotFoundPage';
 import { LoadingScreen } from './components/LoadingScreen';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { RevealSection } from './components/RevealSection';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ToastProvider } from './context/ToastContext';
+import { AuthProvider } from './context/AuthContext';
 import { matchRoute, normalizePath } from './utils/router';
 import { getServiceBySlug } from './data/servicesData';
 import { applyDocumentSEO } from './utils/seo';
 
-export default function App() {
+function AppShell() {
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/'
   );
@@ -149,7 +155,7 @@ export default function App() {
 
             {/* Career Guidance, Workshops, Training & Certifications */}
             <RevealSection>
-              <Training onEnquireTraining={handleEnquireTraining} />
+              <Training onEnquireTraining={handleEnquireTraining} onNavigate={navigate} />
             </RevealSection>
 
             {/* Why Xenosis: Engineering Principles */}
@@ -180,6 +186,22 @@ export default function App() {
 
         {route.page === 'free-ai-certificate' && <FreeAiCertificatePage />}
 
+        {route.page === 'free-ai-certification' && (
+          <FreeAiCertificationLandingPage onNavigate={navigate} />
+        )}
+
+        {route.page === 'enroll' && (
+          <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
+            <EnrollPlaceholderPage courseId={route.courseId} onNavigate={navigate} />
+          </ProtectedRoute>
+        )}
+
+        {route.page === 'my-courses' && (
+          <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
+            <MyCoursesPlaceholderPage onNavigate={navigate} />
+          </ProtectedRoute>
+        )}
+
         {route.page === 'terms' && <TermsAndConditionsPage onNavigate={navigate} />}
 
         {route.page === 'not-found' && <NotFoundPage onNavigate={navigate} />}
@@ -196,5 +218,17 @@ export default function App() {
       />
       </div>
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <ToastProvider>
+        <AuthProvider>
+          <AppShell />
+        </AuthProvider>
+      </ToastProvider>
+    </ErrorBoundary>
   );
 }

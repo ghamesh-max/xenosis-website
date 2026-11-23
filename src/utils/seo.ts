@@ -1,6 +1,7 @@
 import { RouteMatch, ROUTE_PATHS } from './router';
 import { getServiceBySlug, servicesData } from '../data/servicesData';
 import { faqData } from '../data/faqData';
+import { CERTIFICATION_FAQS } from '../data/certificationData';
 
 export const SITE_ORIGIN = 'https://xenosis.in';
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/aistudio/LinkedIn_Banner_Xenosis_10095730.png`;
@@ -211,6 +212,103 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
     };
   }
 
+  if (route.page === 'free-ai-certification') {
+    const url = `${SITE_ORIGIN}${ROUTE_PATHS.FREE_AI_CERTIFICATION}`;
+    return {
+      title: 'Free AI Certification (Limited Time Offer – ₹999 Free) | Xenosis IT Solutions',
+      description:
+        'Enroll free during our limited-time offer (regularly ₹999). Complete self-paced AI & Generative AI modules, pass short quizzes, and earn a verified Xenosis IT Solutions PDF certificate with QR verification.',
+      canonicalUrl: url,
+      noindex: false,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Course',
+            '@id': `${url}#course`,
+            name: 'Free AI Certification',
+            description:
+              'Self-paced online AI certification covering AI foundations, Generative AI prompting, Agentic AI workflows, and real-world delivery with a verified PDF certificate.',
+            url,
+            inLanguage: 'en',
+            isAccessibleForFree: true,
+            educationalLevel: 'Beginner',
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'INR',
+              category: 'Free Limited Time Offer',
+              availability: 'https://schema.org/InStock',
+            },
+            provider: {
+              '@type': 'Organization',
+              name: 'Xenosis IT Solutions',
+              url: `${SITE_ORIGIN}/`,
+            },
+          },
+          {
+            '@type': 'FAQPage',
+            '@id': `${url}#faq`,
+            mainEntity: CERTIFICATION_FAQS.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.answer,
+              },
+            })),
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${url}#breadcrumb`,
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: `${SITE_ORIGIN}/`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Free AI Certification',
+                item: url,
+              },
+            ],
+          },
+        ],
+      },
+    };
+  }
+
+  if (route.page === 'enroll') {
+    return {
+      title: 'Enroll in Free AI Certification | Xenosis IT Solutions',
+      description: 'Complete your enrollment for the Xenosis IT Solutions Free AI Certification.',
+      canonicalUrl: `${SITE_ORIGIN}${route.path}`,
+      noindex: true,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Course Enrollment',
+      },
+    };
+  }
+
+  if (route.page === 'my-courses') {
+    return {
+      title: 'My Courses | Xenosis IT Solutions',
+      description: 'Track your enrolled courses, module progress, and earned certificates.',
+      canonicalUrl: `${SITE_ORIGIN}${ROUTE_PATHS.MY_COURSES}`,
+      noindex: true,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'My Courses',
+      },
+    };
+  }
+
   if (route.page === 'terms') {
     const url = `${SITE_ORIGIN}${ROUTE_PATHS.TERMS}`;
     return {
@@ -296,13 +394,16 @@ export function applyDocumentSEO(route: RouteMatch): void {
   };
 
   setMetaByName('description', seo.description);
+  setMetaByProp('og:site_name', 'Xenosis IT Solutions');
   setMetaByProp('og:title', seo.title);
   setMetaByProp('og:description', seo.description);
   setMetaByProp('og:url', seo.canonicalUrl);
   setMetaByProp('og:type', 'website');
+  setMetaByProp('og:image', DEFAULT_OG_IMAGE);
   setMetaByName('twitter:card', 'summary_large_image');
   setMetaByName('twitter:title', seo.title);
   setMetaByName('twitter:description', seo.description);
+  setMetaByName('twitter:image', DEFAULT_OG_IMAGE);
 
   // Canonical link
   let canonical = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
