@@ -41,10 +41,15 @@ test('getEnrollmentDocId builds deterministic {uid}_{courseId} key', () => {
   );
 });
 
-test('isCoursePublished strictly accepts published courses only', () => {
+test('isCoursePublished accepts published/active/omitted status and rejects draft, archived, or published:false', () => {
   assert.equal(isCoursePublished({ status: 'published' }), true);
+  assert.equal(isCoursePublished({ status: 'active' }), true);
+  assert.equal(isCoursePublished({ published: true }), true);
+  assert.equal(isCoursePublished({ title: 'AI for All' }), true);
   assert.equal(isCoursePublished({ status: 'draft' }), false);
-  assert.equal(isCoursePublished({}), false);
+  assert.equal(isCoursePublished({ status: 'archived' }), false);
+  assert.equal(isCoursePublished({ published: false }), false);
+  assert.equal(isCoursePublished({ status: 'published', published: false }), false);
   assert.equal(isCoursePublished(null), false);
 });
 

@@ -25,6 +25,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { db, OperationType, buildFirestoreErrorInfo } from '../lib/firebase';
+import { findUserCourseEnrollment } from '../lib/enrollmentQuery';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
@@ -35,6 +36,7 @@ import {
 } from '../utils/router';
 import {
   DEFAULT_CERTIFICATION_COURSE,
+  DEFAULT_STARTER_MODULES,
   FREE_AI_CERT_COURSE_ID,
 } from '../data/certificationData';
 import {
@@ -87,18 +89,18 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
     setMobileMenuOpen(false);
 
     const enrollmentId = getEnrollmentDocId(user.uid, courseId);
-    const enrollmentPath = `enrollments/${enrollmentId}`;
+    const enrollmentPath = `enrollments?uid=${user.uid}&courseId=${courseId}`;
     const coursePath = `courses/${courseId}`;
     const modulesPath = `courses/${courseId}/modules`;
 
     try {
       const [enrollmentSnap, courseSnap] = await Promise.all([
-        getDoc(doc(db, 'enrollments', enrollmentId)),
+        findUserCourseEnrollment(user.uid, courseId),
         getDoc(doc(db, 'courses', courseId)),
       ]);
 
       // Enrolled-only guard
-      if (!enrollmentSnap.exists()) {
+      if (!enrollmentSnap) {
         const key = `not-enrolled:${courseId}`;
         if (redirectKeyRef.current !== key) {
           redirectKeyRef.current = key;
@@ -112,13 +114,13 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
         return;
       }
 
-      if (!courseSnap.exists()) {
+      if (!courseSnap.exists() && courseId !== FREE_AI_CERT_COURSE_ID) {
         setStatus('course-not-found');
         return;
       }
 
       const eData = enrollmentSnap.data();
-      const cData = courseSnap.data();
+      const cData = courseSnap.exists() ? courseSnap.data() : null;
 
       const loadedCompleted = normalizeStringIdList(eData.completedModules);
       const loadedRead = normalizeStringIdList(eData.readModules);
@@ -163,16 +165,22 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
           'Firestore Error: ',
           JSON.stringify(buildFirestoreErrorInfo(modError, OperationType.LIST, modulesPath))
         );
-        const friendly = getEnrollmentFirestoreErrorMessage(modError);
-        setErrorMessage(friendly.message);
-        setStatus('error');
-        return;
+        if (courseId !== FREE_AI_CERT_COURSE_ID) {
+          const friendly = getEnrollmentFirestoreErrorMessage(modError);
+          setErrorMessage(friendly.message);
+          setStatus('error');
+          return;
+        }
+      }
+
+      if (loadedModules.length === 0 && courseId === FREE_AI_CERT_COURSE_ID) {
+        loadedModules = DEFAULT_STARTER_MODULES;
       }
 
       const foundModule = loadedModules.find((m) => m.id === moduleId);
       if (!foundModule) {
         setCourseTitle(
-          typeof cData.title === 'string' && cData.title.trim()
+          cData && typeof cData.title === 'string' && cData.title.trim()
             ? cData.title.trim()
             : DEFAULT_CERTIFICATION_COURSE.title
         );
@@ -205,12 +213,12 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
               .join(' ');
 
       const rawTotal =
-        typeof cData.totalModules === 'number' && Number.isFinite(cData.totalModules) && cData.totalModules > 0
+        cData && typeof cData.totalModules === 'number' && Number.isFinite(cData.totalModules) && cData.totalModules > 0
           ? Math.floor(cData.totalModules)
           : loadedModules.length;
 
       setCourseTitle(
-        typeof cData.title === 'string' && cData.title.trim() ? cData.title.trim() : fallbackTitle
+        cData && typeof cData.title === 'string' && cData.title.trim() ? cData.title.trim() : fallbackTitle
       );
       setTotalModules(rawTotal > 0 ? rawTotal : loadedModules.length);
       setModules(loadedModules);

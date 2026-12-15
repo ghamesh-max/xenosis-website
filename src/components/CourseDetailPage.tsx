@@ -23,6 +23,8 @@ import {
   Video,
 } from 'lucide-react';
 import { db, OperationType, buildFirestoreErrorInfo } from '../lib/firebase';
+import { findUserCourseEnrollment } from '../lib/enrollmentQuery';
+import { isCourseAdminEmail, seedFreeAiCertificationCourse } from '../lib/seedCertificationCourse';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
@@ -32,12 +34,10 @@ import {
 } from '../utils/router';
 import {
   DEFAULT_CERTIFICATION_COURSE,
+  DEFAULT_STARTER_MODULES,
   FREE_AI_CERT_COURSE_ID,
 } from '../data/certificationData';
-import {
-  getEnrollmentDocId,
-  getEnrollmentFirestoreErrorMessage,
-} from '../utils/enrollment';
+import { getEnrollmentFirestoreErrorMessage } from '../utils/enrollment';
 import {
   CourseModuleRecord,
   computeModulesWithStatus,
@@ -86,19 +86,18 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
     setStatus('loading');
     setErrorMessage('');
 
-    const enrollmentId = getEnrollmentDocId(user.uid, courseId);
-    const enrollmentPath = `enrollments/${enrollmentId}`;
+    const enrollmentPath = `enrollments?uid=${user.uid}&courseId=${courseId}`;
     const coursePath = `courses/${courseId}`;
     const modulesPath = `courses/${courseId}/modules`;
 
     try {
       const [enrollmentSnap, courseSnap] = await Promise.all([
-        getDoc(doc(db, 'enrollments', enrollmentId)),
+        findUserCourseEnrollment(user.uid, courseId),
         getDoc(doc(db, 'courses', courseId)),
       ]);
 
       // Enrolled-only guard: redirect non-enrolled users to the landing page
-      if (!enrollmentSnap.exists()) {
+      if (!enrollmentSnap) {
         if (!redirectedRef.current) {
           redirectedRef.current = true;
           showToast({
@@ -111,13 +110,13 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
         return;
       }
 
-      if (!courseSnap.exists()) {
+      if (!courseSnap.exists() && courseId !== FREE_AI_CERT_COURSE_ID) {
         setStatus('not-found');
         return;
       }
 
       const eData = enrollmentSnap.data();
-      const cData = courseSnap.data();
+      let cData = courseSnap.exists() ? courseSnap.data() : null;
 
       const completedModules = normalizeStringIdList(eData.completedModules);
       const readModules = normalizeStringIdList(eData.readModules);
@@ -133,11 +132,11 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
         collection(db, 'courses', courseId, 'modules'),
         orderBy('order', 'asc')
       );
-      let loadedModules: CourseModuleRecord[] = [];
-      try {
-        const modSnap = await getDocs(modulesQuery);
-        loadedModules = modSnap.docs.map((docItem, idx) => {
-          const m = docItem.data();
+      const mapModuleDocs = (
+        docs: Awaited<ReturnType<typeof getDocs>>['docs']
+      ): CourseModuleRecord[] =>
+        docs.map((docItem, idx) => {
+          const m = docItem.data() as Record<string, unknown>;
           return {
             id: docItem.id,
             order: typeof m.order === 'number' && Number.isFinite(m.order) ? m.order : idx + 1,
@@ -157,15 +156,60 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
                 : 70,
           };
         });
+
+      let loadedModules: CourseModuleRecord[] = [];
+      try {
+        const modSnap = await getDocs(modulesQuery);
+        loadedModules = mapModuleDocs(modSnap.docs);
       } catch (modError) {
         console.error(
           'Firestore Error: ',
           JSON.stringify(buildFirestoreErrorInfo(modError, OperationType.LIST, modulesPath))
         );
-        const friendly = getEnrollmentFirestoreErrorMessage(modError);
-        setErrorMessage(friendly.message);
-        setStatus('error');
-        return;
+        if (courseId !== FREE_AI_CERT_COURSE_ID) {
+          const friendly = getEnrollmentFirestoreErrorMessage(modError);
+          setErrorMessage(friendly.message);
+          setStatus('error');
+          return;
+        }
+      }
+
+      // If signed in as course admin and course doc or modules subcollection are still missing, seed them once
+      if (
+        courseId === FREE_AI_CERT_COURSE_ID &&
+        isCourseAdminEmail(user.email) &&
+        (!courseSnap.exists() || loadedModules.length === 0)
+      ) {
+        const seedResult = await seedFreeAiCertificationCourse();
+        if (seedResult.createdCourse || seedResult.createdModules) {
+          showToast({
+            type: 'success',
+            title: 'Course initialized in Firestore',
+            message: 'Created free-ai-certification and starter modules in your database.',
+          });
+        }
+        if (seedResult.createdCourse) {
+          try {
+            const refreshedCourse = await getDoc(doc(db, 'courses', courseId));
+            if (refreshedCourse.exists()) {
+              cData = refreshedCourse.data();
+            }
+          } catch {
+            // Keep built-in metadata fallback
+          }
+        }
+        if (seedResult.createdModules) {
+          try {
+            const refreshedMods = await getDocs(modulesQuery);
+            loadedModules = mapModuleDocs(refreshedMods.docs);
+          } catch {
+            // Keep built-in starter modules fallback
+          }
+        }
+      }
+
+      if (loadedModules.length === 0 && courseId === FREE_AI_CERT_COURSE_ID) {
+        loadedModules = DEFAULT_STARTER_MODULES;
       }
 
       const fallbackTitle =
@@ -178,19 +222,21 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
               .join(' ');
 
       const rawTotal =
-        typeof cData.totalModules === 'number' && Number.isFinite(cData.totalModules) && cData.totalModules > 0
+        cData && typeof cData.totalModules === 'number' && Number.isFinite(cData.totalModules) && cData.totalModules > 0
           ? Math.floor(cData.totalModules)
           : loadedModules.length;
 
       const rawHours =
-        typeof cData.estimatedHours === 'number' && Number.isFinite(cData.estimatedHours) && cData.estimatedHours > 0
+        cData && typeof cData.estimatedHours === 'number' && Number.isFinite(cData.estimatedHours) && cData.estimatedHours > 0
           ? cData.estimatedHours
-          : null;
+          : courseId === FREE_AI_CERT_COURSE_ID
+            ? DEFAULT_CERTIFICATION_COURSE.estimatedHours
+            : null;
 
       setCourse({
-        title: typeof cData.title === 'string' && cData.title.trim() ? cData.title.trim() : fallbackTitle,
+        title: cData && typeof cData.title === 'string' && cData.title.trim() ? cData.title.trim() : fallbackTitle,
         description:
-          typeof cData.description === 'string' && cData.description.trim()
+          cData && typeof cData.description === 'string' && cData.description.trim()
             ? cData.description.trim()
             : DEFAULT_CERTIFICATION_COURSE.subtitle,
         totalModules: rawTotal > 0 ? rawTotal : loadedModules.length,

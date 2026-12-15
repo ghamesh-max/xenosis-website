@@ -26,7 +26,10 @@ import {
 } from 'lucide-react';
 import { CourseSectionTabs, CourseTabItem } from './CourseSectionTabs';
 import { db, OperationType, buildFirestoreErrorInfo } from '../lib/firebase';
+import { findUserCourseEnrollment } from '../lib/enrollmentQuery';
+import { isCourseAdminEmail, seedFreeAiCertificationCourse } from '../lib/seedCertificationCourse';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { ROUTE_PATHS, getCoursePath, getEnrollPath } from '../utils/router';
 import { trackEvent } from '../utils/analytics';
 import {
@@ -152,6 +155,8 @@ const GoogleMark: React.FC = () => (
 export const FreeAiCertificatePage: React.FC<FreeAiCertificatePageProps> = ({ onNavigate }) => {
   const { user, loading: authLoading, signingIn, pendingRedirect, consumePendingRedirect, signInWithGoogle } =
     useAuth();
+  const { showToast } = useToast();
+  const adminSeedAttemptedRef = useRef<boolean>(false);
 
   const [headerHeight, setHeaderHeight] = useState<number>(80);
   const [tabBarHeight, setTabBarHeight] = useState<number>(56);
@@ -249,6 +254,36 @@ export const FreeAiCertificatePage: React.FC<FreeAiCertificatePageProps> = ({ on
     void loadCourseOffer();
   }, [loadCourseOffer]);
 
+  // Automatically seed courses/free-ai-certification + 3 starter modules once when signed in as course admin
+  useEffect(() => {
+    if (authLoading || !user || offerLoadStatus !== 'empty') return;
+    if (!isCourseAdminEmail(user.email) || adminSeedAttemptedRef.current) return;
+
+    adminSeedAttemptedRef.current = true;
+    let cancelled = false;
+
+    const runAdminSeed = async () => {
+      const result = await seedFreeAiCertificationCourse();
+      if (cancelled) return;
+
+      if (result.createdCourse || result.createdModules) {
+        showToast({
+          type: 'success',
+          title: 'Course initialized in Firestore',
+          message: 'Created free-ai-certification and 3 starter modules in your database.',
+        });
+      }
+      if (result.seeded) {
+        void loadCourseOffer();
+      }
+    };
+
+    void runAdminSeed();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user, offerLoadStatus, loadCourseOffer, showToast]);
+
   // Once an enrolled learner is signed in, hydrate live modules from Firestore
   useEffect(() => {
     if (!alreadyEnrolled) return;
@@ -299,17 +334,17 @@ export const FreeAiCertificatePage: React.FC<FreeAiCertificatePageProps> = ({ on
     }
 
     let cancelled = false;
-    const enrollmentPath = `enrollments/${user.uid}_${FREE_AI_CERT_COURSE_ID}`;
+    const enrollmentPath = `enrollments?uid=${user.uid}&courseId=${FREE_AI_CERT_COURSE_ID}`;
     const checkEnrollment = async () => {
       try {
-        const snap = await getDoc(doc(db, 'enrollments', `${user.uid}_${FREE_AI_CERT_COURSE_ID}`));
+        const existing = await findUserCourseEnrollment(user.uid, FREE_AI_CERT_COURSE_ID);
         if (!cancelled) {
-          setAlreadyEnrolled(snap.exists());
+          setAlreadyEnrolled(Boolean(existing));
         }
       } catch (error) {
         console.error(
           'Firestore Error: ',
-          JSON.stringify(buildFirestoreErrorInfo(error, OperationType.GET, enrollmentPath))
+          JSON.stringify(buildFirestoreErrorInfo(error, OperationType.LIST, enrollmentPath))
         );
       }
     };

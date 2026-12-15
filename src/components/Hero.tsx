@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { LightTrails } from './LightTrails';
 
 interface HeroProps {
   onStartProject: () => void;
@@ -11,6 +12,8 @@ export const Hero: React.FC<HeroProps> = ({ onStartProject }) => {
       id="hero"
       className="relative min-h-[620px] md:min-h-[92vh] lg:min-h-[95vh] pt-28 pb-20 md:pt-32 md:pb-24 flex items-center overflow-hidden bg-[#262626]"
     >
+      <LightTrails />
+
       {/* Background Office Photography with Eager High-Priority Loading & Subtle 20s Zoom */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <picture className="block w-full h-full hero-bg-zoom">

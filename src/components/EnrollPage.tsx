@@ -21,6 +21,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { db, OperationType, buildFirestoreErrorInfo } from '../lib/firebase';
+import { findUserCourseEnrollment } from '../lib/enrollmentQuery';
+import { isCourseAdminEmail, seedFreeAiCertificationCourse } from '../lib/seedCertificationCourse';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ROUTE_PATHS } from '../utils/router';
@@ -41,6 +43,10 @@ import {
   buildEnrollmentPayload,
   getEnrollmentFirestoreErrorMessage,
 } from '../utils/enrollment';
+import {
+  DEFAULT_CERTIFICATION_COURSE,
+  FREE_AI_CERT_COURSE_ID,
+} from '../data/certificationData';
 
 interface EnrollPageProps {
   courseId: string;
@@ -75,6 +81,7 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
   const { showToast } = useToast();
 
   const [loadState, setLoadState] = useState<PageLoadState>('loading');
+  const [notFoundReason, setNotFoundReason] = useState<'missing' | 'unpublished'>('missing');
   const [loadError, setLoadError] = useState<string>('');
   const [course, setCourse] = useState<CourseSummary | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -108,17 +115,14 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
     setLoadState('loading');
     setLoadError('');
 
-    const enrollmentDocId = getEnrollmentDocId(user.uid, courseId);
-    const enrollmentPath = `enrollments/${enrollmentDocId}`;
+    const enrollmentPath = `enrollments?uid=${user.uid}&courseId=${courseId}`;
     const coursePath = `courses/${courseId}`;
 
+    // 1. Check whether the learner is already enrolled using a uid-scoped query
+    //    (avoids resource==null permission-denied on rules checking resource.data.uid)
     try {
-      const [enrollmentSnap, courseSnap] = await Promise.all([
-        getDoc(doc(db, 'enrollments', enrollmentDocId)),
-        getDoc(doc(db, 'courses', courseId)),
-      ]);
-
-      if (enrollmentSnap.exists()) {
+      const existingEnrollment = await findUserCourseEnrollment(user.uid, courseId);
+      if (existingEnrollment) {
         if (!duplicateRedirectedRef.current) {
           duplicateRedirectedRef.current = true;
           showToast({
@@ -131,34 +135,78 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
         }
         return;
       }
+    } catch (enrollmentError) {
+      // Log and continue to load the course so a transient rule/network issue on enrollment check
+      // doesn't hide the enrollment form.
+      console.error(
+        'Firestore Error: ',
+        JSON.stringify(buildFirestoreErrorInfo(enrollmentError, OperationType.LIST, enrollmentPath))
+      );
+    }
+
+    // 2. Fetch course document from Firestore (auto-seed if admin and flagship doc is missing)
+    try {
+      let courseSnap = await getDoc(doc(db, 'courses', courseId));
+
+      if (!courseSnap.exists() && courseId === FREE_AI_CERT_COURSE_ID && isCourseAdminEmail(user.email)) {
+        const seedResult = await seedFreeAiCertificationCourse();
+        if (seedResult.createdCourse || seedResult.createdModules) {
+          showToast({
+            type: 'success',
+            title: 'Course initialized in Firestore',
+            message: 'Created free-ai-certification and 3 starter modules in your database.',
+          });
+        }
+        if (seedResult.seeded) {
+          courseSnap = await getDoc(doc(db, 'courses', courseId));
+        }
+      }
+
+      let parsedCourse: CourseSummary;
 
       if (!courseSnap.exists()) {
-        setCourse(null);
-        setLoadState('not_found');
-        return;
-      }
+        if (courseId !== FREE_AI_CERT_COURSE_ID) {
+          setCourse(null);
+          setNotFoundReason('missing');
+          setLoadState('not_found');
+          return;
+        }
+        // Built-in catalog fallback for the flagship course until courses/free-ai-certification
+        // is created in Firestore; live Firestore data automatically overrides this once created.
+        parsedCourse = {
+          id: FREE_AI_CERT_COURSE_ID,
+          title: DEFAULT_CERTIFICATION_COURSE.title,
+          description: DEFAULT_CERTIFICATION_COURSE.subtitle,
+          price: DEFAULT_CERTIFICATION_COURSE.price,
+          offerPrice: DEFAULT_CERTIFICATION_COURSE.offerPrice,
+          offerEndsAt: null,
+          totalModules: DEFAULT_CERTIFICATION_COURSE.totalModules,
+          estimatedHours: DEFAULT_CERTIFICATION_COURSE.estimatedHours,
+        };
+      } else {
+        const data = courseSnap.data();
+        if (!isCoursePublished(data)) {
+          setCourse(null);
+          setNotFoundReason('unpublished');
+          setLoadState('not_found');
+          return;
+        }
 
-      const data = courseSnap.data();
-      if (!isCoursePublished(data)) {
-        setCourse(null);
-        setLoadState('not_found');
-        return;
+        parsedCourse = {
+          id: courseSnap.id,
+          title: typeof data.title === 'string' && data.title.trim() ? data.title.trim() : 'Free AI Certification',
+          description:
+            typeof data.description === 'string' && data.description.trim()
+              ? data.description.trim()
+              : 'Self-paced AI certification course by Xenosis IT Solutions.',
+          price: typeof data.price === 'number' && data.price >= 0 ? data.price : 999,
+          offerPrice: typeof data.offerPrice === 'number' && data.offerPrice >= 0 ? data.offerPrice : 0,
+          offerEndsAt: parseFirestoreTimestamp(data.offerEndsAt),
+          totalModules: typeof data.totalModules === 'number' && data.totalModules > 0 ? data.totalModules : undefined,
+          estimatedHours:
+            typeof data.estimatedHours === 'number' && data.estimatedHours > 0 ? data.estimatedHours : undefined,
+        };
       }
-
-      const parsedCourse: CourseSummary = {
-        id: courseSnap.id,
-        title: typeof data.title === 'string' && data.title.trim() ? data.title.trim() : 'Free AI Certification',
-        description:
-          typeof data.description === 'string' && data.description.trim()
-            ? data.description.trim()
-            : 'Self-paced AI certification course by Xenosis IT Solutions.',
-        price: typeof data.price === 'number' && data.price >= 0 ? data.price : 999,
-        offerPrice: typeof data.offerPrice === 'number' && data.offerPrice >= 0 ? data.offerPrice : 0,
-        offerEndsAt: parseFirestoreTimestamp(data.offerEndsAt),
-        totalModules: typeof data.totalModules === 'number' && data.totalModules > 0 ? data.totalModules : undefined,
-        estimatedHours:
-          typeof data.estimatedHours === 'number' && data.estimatedHours > 0 ? data.estimatedHours : undefined,
-      };
 
       setCourse(parsedCourse);
       setNowMs(Date.now());
@@ -189,7 +237,7 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
     } catch (error) {
       console.error(
         'Firestore Error: ',
-        JSON.stringify(buildFirestoreErrorInfo(error, OperationType.GET, `${coursePath} | ${enrollmentPath}`))
+        JSON.stringify(buildFirestoreErrorInfo(error, OperationType.GET, coursePath))
       );
       const friendly = getEnrollmentFirestoreErrorMessage(error);
       setLoadError(friendly.message);
@@ -279,9 +327,9 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
     const userPath = `users/${user.uid}`;
 
     try {
-      // Guard against duplicate submission (e.g. open in another tab)
-      const existingSnap = await getDoc(enrollmentRef);
-      if (existingSnap.exists()) {
+      // Guard against duplicate submission (e.g. open in another tab) using uid-scoped query
+      const existingEnrollment = await findUserCourseEnrollment(user.uid, course.id);
+      if (existingEnrollment) {
         showToast({
           type: 'info',
           title: "You're already enrolled",
@@ -404,10 +452,21 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
               <AlertCircle className="w-7 h-7" aria-hidden="true" />
             </div>
             <div className="space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Course not found</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                {notFoundReason === 'unpublished' ? 'Enrollment not open yet' : 'Course not found'}
+              </h1>
               <p className="text-sm text-neutral-300 leading-relaxed">
-                The course <span className="font-mono text-white">{courseId}</span> either does not exist or is not
-                currently open for enrollment.
+                {notFoundReason === 'unpublished' ? (
+                  <>
+                    The course <span className="font-mono text-white">{courseId}</span> is currently in draft and not
+                    yet open for enrollment.
+                  </>
+                ) : (
+                  <>
+                    The course document <span className="font-mono text-white">courses/{courseId}</span> was not found
+                    in Firestore.
+                  </>
+                )}
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">

@@ -111,11 +111,19 @@ export function parseFirestoreTimestamp(raw: unknown): Date | null {
 }
 
 /**
- * Returns true only when a Firestore course document is explicitly published.
+ * Returns true when a Firestore course document is open for enrollment.
+ * Accepts `status: 'published'` (or `'active'`), `published: true`, or an
+ * existing course document without an explicit `status` field; blocks explicit
+ * draft/unpublished/archived states or `published: false`.
  */
 export function isCoursePublished(courseData: Record<string, unknown> | null | undefined): boolean {
   if (!courseData || typeof courseData !== 'object') return false;
-  return courseData.status === 'published';
+  if (courseData.published === false) return false;
+  if (typeof courseData.status === 'string') {
+    const normalized = courseData.status.trim().toLowerCase();
+    return normalized === 'published' || normalized === 'active';
+  }
+  return true;
 }
 
 /**
