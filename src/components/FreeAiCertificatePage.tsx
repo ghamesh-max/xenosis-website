@@ -25,6 +25,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CourseSectionTabs, CourseTabItem } from './CourseSectionTabs';
+import { LightTrails } from './LightTrails';
 import { db, OperationType, buildFirestoreErrorInfo } from '../lib/firebase';
 import { findUserCourseEnrollment } from '../lib/enrollmentQuery';
 import { isCourseAdminEmail, seedFreeAiCertificationCourse } from '../lib/seedCertificationCourse';
@@ -563,6 +564,8 @@ export const FreeAiCertificatePage: React.FC<FreeAiCertificatePageProps> = ({ on
         style={{ paddingTop: `${headerHeight}px` }}
         className="relative overflow-hidden bg-[#0a0b0d] border-b border-[#1f222b]"
       >
+        <LightTrails />
+
         {/* Background Hero Banner Image */}
         <div className="absolute inset-0 pointer-events-none">
           <img
