@@ -49,6 +49,7 @@ interface EnrolledCourseCard {
   fullName: string;
   completedModules: string[];
   readModules: string[];
+  certificateId: string | null;
   enrolledAt: Date | null;
 }
 
@@ -181,6 +182,10 @@ export const MyCoursesPage: React.FC<MyCoursesPageProps> = ({ onNavigate }) => {
               : user.displayName || 'Learner',
           completedModules,
           readModules,
+          certificateId:
+            typeof d.certificateId === 'string' && d.certificateId.trim()
+              ? d.certificateId.trim()
+              : null,
           enrolledAt: parseFirestoreTimestamp(d.enrolledAt),
         };
       });
@@ -314,7 +319,15 @@ export const MyCoursesPage: React.FC<MyCoursesPageProps> = ({ onNavigate }) => {
             {enrollments.map((item) => {
               // Progress is strictly computed on the client from completedModules.length / totalModules
               const progress = computeProgressStats(item.completedModules, item.totalModules, item.readModules);
-              const action = getMyCourseCardAction(item.completedModules, item.totalModules, item.readModules);
+              const computedAction = getMyCourseCardAction(item.completedModules, item.totalModules, item.readModules);
+              const action = item.certificateId
+                ? {
+                    label: 'View Certificate' as const,
+                    target: 'certificate' as const,
+                    statusLabel: 'Completed' as const,
+                    statusTone: 'emerald' as const,
+                  }
+                : computedAction;
               const coursePath = getCoursePath(item.courseId);
               const targetPath =
                 action.target === 'certificate' ? getCertificatePath(item.courseId) : coursePath;

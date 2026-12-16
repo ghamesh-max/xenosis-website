@@ -6,6 +6,7 @@ import {
   getDocs,
   orderBy,
   query,
+  where,
 } from 'firebase/firestore';
 import {
   AlertCircle,
@@ -45,6 +46,11 @@ import {
   getResumeModuleId,
   normalizeStringIdList,
 } from '../utils/courseProgress';
+import {
+  ModuleAttemptSummary,
+  RawAttemptRecord,
+  computeBestScoresByModule,
+} from '../utils/testEngine';
 
 interface CourseDetailPageProps {
   courseId: string;
@@ -62,6 +68,7 @@ interface EnrollmentProgressData {
   completedModules: string[];
   readModules: string[];
   lastModuleId: string | null;
+  certificateId: string | null;
 }
 
 type PageStatus = 'loading' | 'ready' | 'not-found' | 'error';
@@ -75,10 +82,12 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [course, setCourse] = useState<CourseDetailData | null>(null);
   const [modules, setModules] = useState<CourseModuleRecord[]>([]);
+  const [bestScores, setBestScores] = useState<Record<string, ModuleAttemptSummary>>({});
   const [enrollment, setEnrollment] = useState<EnrollmentProgressData>({
     completedModules: [],
     readModules: [],
     lastModuleId: null,
+    certificateId: null,
   });
 
   const loadCourseData = useCallback(async () => {
@@ -124,8 +133,31 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
         typeof eData.lastModuleId === 'string' && eData.lastModuleId.trim()
           ? eData.lastModuleId.trim()
           : null;
+      const certificateId =
+        typeof eData.certificateId === 'string' && eData.certificateId.trim()
+          ? eData.certificateId.trim()
+          : null;
 
-      setEnrollment({ completedModules, readModules, lastModuleId });
+      setEnrollment({ completedModules, readModules, lastModuleId, certificateId });
+
+      // Client-side Firestore read of the learner's own attempts (uid == auth.uid) for best module scores
+      try {
+        const attemptsSnap = await getDocs(
+          query(collection(db, 'attempts'), where('uid', '==', user.uid))
+        );
+        const attemptRows: RawAttemptRecord[] = attemptsSnap.docs.map((d) => {
+          const data = d.data();
+          return {
+            courseId: data.courseId,
+            moduleId: data.moduleId,
+            score: data.score,
+            passed: data.passed,
+          };
+        });
+        setBestScores(computeBestScoresByModule(attemptRows, courseId));
+      } catch {
+        setBestScores({});
+      }
 
       // Load modules subcollection ordered by `order`
       const modulesQuery = query(
@@ -471,7 +503,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
                   </button>
                 )}
 
-                {progress.derivedStatus === 'completed' && (
+                {(progress.derivedStatus === 'completed' || Boolean(enrollment.certificateId)) && (
                   <button
                     type="button"
                     onClick={() => onNavigate(getCertificatePath(courseId))}
@@ -608,6 +640,17 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
 
                               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[11px] text-neutral-500">
                                 <span>Pass score: {mod.passPercent}%</span>
+                                {bestScores[mod.id] && (
+                                  <span
+                                    className={`inline-flex items-center gap-1 font-semibold ${
+                                      bestScores[mod.id].passed
+                                        ? 'text-emerald-400'
+                                        : 'text-amber-300'
+                                    }`}
+                                  >
+                                    Best score: {bestScores[mod.id].bestScore}%
+                                  </span>
+                                )}
                                 {mod.videoUrl && (
                                   <span className="inline-flex items-center gap-1 text-neutral-400">
                                     <Video className="w-3 h-3 text-[#ea1d24]" aria-hidden="true" />

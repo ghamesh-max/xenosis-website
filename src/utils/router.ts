@@ -35,6 +35,10 @@ export function getCertificatePath(courseId: string): string {
   return `/course/${encodeURIComponent(courseId)}/certificate`;
 }
 
+export function getVerifyPath(certId: string): string {
+  return `/verify/${encodeURIComponent(certId)}`;
+}
+
 export const SERVICE_SLUGS = [
   'ai-web-applications',
   'aeo-seo',
@@ -55,6 +59,7 @@ export type RouteMatch =
   | { page: 'module-player'; path: string; courseId: string; moduleId: string }
   | { page: 'module-test'; path: string; courseId: string; moduleId: string }
   | { page: 'course-certificate'; path: string; courseId: string }
+  | { page: 'verify-certificate'; path: string; certId: string }
   | { page: 'terms'; path: '/terms-and-conditions' }
   | { page: 'not-found'; path: string };
 
@@ -128,6 +133,17 @@ export function matchRoute(pathname: string): RouteMatch {
         path: normalized,
         courseId: segments[0],
         moduleId: segments[2],
+      };
+    }
+  }
+
+  if (normalized.startsWith('/verify/')) {
+    const rawCertId = normalized.slice('/verify/'.length);
+    if (rawCertId && !rawCertId.includes('/')) {
+      return {
+        page: 'verify-certificate',
+        path: normalized,
+        certId: decodeURIComponent(rawCertId),
       };
     }
   }

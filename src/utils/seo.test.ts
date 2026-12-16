@@ -64,6 +64,7 @@ test('protected enrollment, my-courses, course player, test, and certificate rou
   assert.equal(buildPageSEO(matchRoute('/course/free-ai-certification/module/module-1')).noindex, true);
   assert.equal(buildPageSEO(matchRoute('/course/free-ai-certification/module/module-1/test')).noindex, true);
   assert.equal(buildPageSEO(matchRoute('/course/free-ai-certification/certificate')).noindex, true);
+  assert.equal(buildPageSEO(matchRoute('/verify/XEN-AI-2026-AB3K9P')).noindex, true);
 });
 
 test('404 route sets noindex true', () => {

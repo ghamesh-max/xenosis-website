@@ -315,6 +315,20 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
     };
   }
 
+  if (route.page === 'verify-certificate') {
+    return {
+      title: 'Verify Certificate | Xenosis IT Solutions',
+      description: 'Verify the authenticity of a Xenosis IT Solutions completion certificate.',
+      canonicalUrl: `${SITE_ORIGIN}${route.path}`,
+      noindex: true,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Certificate Verification',
+      },
+    };
+  }
+
   if (route.page === 'terms') {
     const url = `${SITE_ORIGIN}${ROUTE_PATHS.TERMS}`;
     return {

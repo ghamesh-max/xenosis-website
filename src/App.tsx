@@ -22,10 +22,9 @@ import { EnrollPage } from './components/EnrollPage';
 import { MyCoursesPage } from './components/MyCoursesPage';
 import { CourseDetailPage } from './components/CourseDetailPage';
 import { ModulePlayerPage } from './components/ModulePlayerPage';
-import {
-  ModuleTestPlaceholderPage,
-  CertificatePlaceholderPage,
-} from './components/Phase3PlaceholderPages';
+import { ModuleTestPage } from './components/ModuleTestPage';
+import { CertificatePage } from './components/CertificatePage';
+import { VerifyCertificatePage } from './components/VerifyCertificatePage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { NotFoundPage } from './components/NotFoundPage';
 import { LoadingScreen } from './components/LoadingScreen';
@@ -222,7 +221,7 @@ function AppShell() {
 
         {route.page === 'module-test' && (
           <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
-            <ModuleTestPlaceholderPage
+            <ModuleTestPage
               courseId={route.courseId}
               moduleId={route.moduleId}
               onNavigate={navigate}
@@ -232,8 +231,12 @@ function AppShell() {
 
         {route.page === 'course-certificate' && (
           <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
-            <CertificatePlaceholderPage courseId={route.courseId} onNavigate={navigate} />
+            <CertificatePage courseId={route.courseId} onNavigate={navigate} />
           </ProtectedRoute>
+        )}
+
+        {route.page === 'verify-certificate' && (
+          <VerifyCertificatePage certId={route.certId} onNavigate={navigate} />
         )}
 
         {route.page === 'terms' && <TermsAndConditionsPage onNavigate={navigate} />}
