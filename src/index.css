@@ -91,6 +91,51 @@
   animation: hero-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Animated FREE badge (compositor-only sheen sweep + gentle scale pulse) */
+@keyframes free-badge-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  55%, 100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+@keyframes free-badge-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 0.94;
+  }
+}
+
+.free-badge-animated {
+  position: relative;
+  overflow: hidden;
+  animation: free-badge-breathe 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.free-badge-animated::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  animation: free-badge-sheen 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.001ms !important;
@@ -110,4 +155,35 @@
     opacity: 1 !important;
     transform: none !important;
   }
+  .free-badge-animated,
+  .free-badge-animated::after {
+    animation: none !important;
+    transform: none !important;
+  }
+  .free-badge-animated::after {
+    display: none;
+  }
 }
+
+/* Workshop page midnight-violet theme helpers */
+.workshop-grid-bg {
+  background-image:
+    linear-gradient(30deg, rgba(139, 92, 246, 0.055) 12%, transparent 12.5%, transparent 87%, rgba(139, 92, 246, 0.055) 87.5%, rgba(139, 92, 246, 0.055)),
+    linear-gradient(150deg, rgba(139, 92, 246, 0.055) 12%, transparent 12.5%, transparent 87%, rgba(139, 92, 246, 0.055) 87.5%, rgba(139, 92, 246, 0.055)),
+    linear-gradient(30deg, rgba(139, 92, 246, 0.04) 12%, transparent 12.5%, transparent 87%, rgba(139, 92, 246, 0.04) 87.5%, rgba(139, 92, 246, 0.04)),
+    linear-gradient(150deg, rgba(139, 92, 246, 0.04) 12%, transparent 12.5%, transparent 87%, rgba(139, 92, 246, 0.04) 87.5%, rgba(139, 92, 246, 0.04));
+  background-size: 80px 140px;
+  background-position: 0 0, 0 0, 40px 70px, 40px 70px;
+}
+
+.workshop-violet-text {
+  background: linear-gradient(95deg, #c084fc 0%, #9b6dff 48%, #7c83ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.workshop-glow-orb {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, rgba(99, 102, 241, 0.09) 42%, transparent 72%);
+}
+

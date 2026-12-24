@@ -10,7 +10,9 @@ export const ROUTE_PATHS = {
   MOBILE_APPS: '/services/mobile-app-development',
   AGENTIC_AI: '/services/agentic-ai-development',
   DEV_TO_DEPLOYMENT: '/services/development-to-deployment',
+  WORKSHOP: '/workshop',
   FREE_AI_CERTIFICATE: '/free-ai-certificate',
+  FREE_PYTHON_CERTIFICATE: '/free-python-certificate',
   MY_COURSES: '/my-courses',
   TERMS: '/terms-and-conditions',
 } as const;
@@ -52,7 +54,9 @@ export type ServiceSlug = (typeof SERVICE_SLUGS)[number];
 export type RouteMatch =
   | { page: 'home'; path: '/' }
   | { page: 'service'; path: string; slug: ServiceSlug }
+  | { page: 'workshop'; path: '/workshop' }
   | { page: 'free-ai-certificate'; path: '/free-ai-certificate' }
+  | { page: 'free-python-certificate'; path: '/free-python-certificate' }
   | { page: 'enroll'; path: string; courseId: string }
   | { page: 'my-courses'; path: '/my-courses' }
   | { page: 'course-detail'; path: string; courseId: string }
@@ -85,8 +89,20 @@ export function matchRoute(pathname: string): RouteMatch {
     return { page: 'home', path: '/' };
   }
 
+  if (normalized === ROUTE_PATHS.WORKSHOP || normalized === '/workshops') {
+    return { page: 'workshop', path: '/workshop' };
+  }
+
   if (normalized === ROUTE_PATHS.FREE_AI_CERTIFICATE || normalized === '/free-ai-certification') {
     return { page: 'free-ai-certificate', path: '/free-ai-certificate' };
+  }
+
+  if (
+    normalized === ROUTE_PATHS.FREE_PYTHON_CERTIFICATE ||
+    normalized === '/free-python-certification' ||
+    normalized === '/python-certification'
+  ) {
+    return { page: 'free-python-certificate', path: '/free-python-certificate' };
   }
 
   if (normalized === ROUTE_PATHS.MY_COURSES) {
@@ -169,9 +185,23 @@ export function matchRoute(pathname: string): RouteMatch {
 /**
  * Determines whether a navbar section or route is active.
  */
-export function isNavItemActive(currentPath: string, item: 'home' | 'services' | 'about' | 'contact'): boolean {
+export function isNavItemActive(
+  currentPath: string,
+  item: 'home' | 'services' | 'workshop' | 'about' | 'contact'
+): boolean {
   const normalized = normalizePath(currentPath);
   if (item === 'home') return normalized === '/';
   if (item === 'services') return normalized.startsWith('/services/');
+  if (item === 'workshop') {
+    return (
+      normalized === ROUTE_PATHS.WORKSHOP ||
+      normalized === '/workshops' ||
+      normalized === ROUTE_PATHS.FREE_AI_CERTIFICATE ||
+      normalized === '/free-ai-certification' ||
+      normalized === ROUTE_PATHS.FREE_PYTHON_CERTIFICATE ||
+      normalized === '/free-python-certification' ||
+      normalized === '/python-certification'
+    );
+  }
   return false;
 }

@@ -107,11 +107,11 @@ export const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
 
             <div className="shrink-0">
               <a
-                href="/#training"
-                onClick={(e) => handleLearnMore(e, '/#training')}
+                href="/workshop"
+                onClick={(e) => handleLearnMore(e, '/workshop')}
                 className="text-xs font-semibold text-white hover:text-[#ea1d24] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#1a1d27] border border-[#2b3040] hover:border-[#383d4f] transition-colors whitespace-nowrap"
               >
-                <span>Explore Training</span>
+                <span>Explore Workshop</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#ea1d24]" />
               </a>
             </div>

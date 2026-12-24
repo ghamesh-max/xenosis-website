@@ -145,6 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
   const userInitial = (user?.displayName || user?.email || 'U').trim().charAt(0).toUpperCase();
   const homeActive = isNavItemActive(currentPath, 'home');
   const servicesActive = isNavItemActive(currentPath, 'services');
+  const workshopActive = isNavItemActive(currentPath, 'workshop');
 
   return (
     <header
@@ -176,7 +177,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
             </div>
           </a>
 
-          {/* Zone 2: Primary Nav Links (Home, Services dropdown, Training, About, Contact) */}
+          {/* Zone 2: Primary Nav Links (Home, Services dropdown, Workshop, About, Contact) */}
           <nav
             className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-neutral-300"
             aria-label="Desktop Navigation"
@@ -268,12 +269,19 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
             </div>
 
             <a
-              href="/#training"
-              onClick={(e) => handleLinkClick(e, '/#training')}
-              className="hover:text-white transition-colors duration-150 whitespace-nowrap py-1 relative group"
+              href={ROUTE_PATHS.WORKSHOP}
+              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.WORKSHOP)}
+              aria-current={workshopActive ? 'page' : undefined}
+              className={`hover:text-white transition-colors duration-150 whitespace-nowrap py-1 relative group ${
+                workshopActive ? 'text-white' : ''
+              }`}
             >
-              Training
-              <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#ea1d24] transition-all duration-200 group-hover:w-full" />
+              Workshop
+              <span
+                className={`absolute bottom-0 left-0 h-[2px] bg-[#ea1d24] transition-all duration-200 ${
+                  workshopActive ? 'w-full' : 'w-0 group-hover:w-full'
+                }`}
+              />
             </a>
 
             <a
@@ -438,11 +446,14 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
             </div>
 
             <a
-              href="/#training"
-              onClick={(e) => handleLinkClick(e, '/#training')}
-              className="text-base font-medium text-neutral-200 hover:text-[#ea1d24] py-1.5 transition-colors"
+              href={ROUTE_PATHS.WORKSHOP}
+              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.WORKSHOP)}
+              aria-current={workshopActive ? 'page' : undefined}
+              className={`text-base font-medium py-1.5 transition-colors ${
+                workshopActive ? 'text-[#ea1d24]' : 'text-neutral-200 hover:text-[#ea1d24]'
+              }`}
             >
-              Training
+              Workshop
             </a>
 
             <a

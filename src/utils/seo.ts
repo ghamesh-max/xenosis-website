@@ -2,6 +2,7 @@ import { RouteMatch, ROUTE_PATHS } from './router';
 import { getServiceBySlug, servicesData } from '../data/servicesData';
 import { faqData } from '../data/faqData';
 import { CERTIFICATION_FAQS } from '../data/certificationData';
+import { PYTHON_COURSE_META, PYTHON_FAQS } from '../data/pythonCourseData';
 
 export const SITE_ORIGIN = 'https://xenosis.in';
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/aistudio/LinkedIn_Banner_Xenosis_10095730.png`;
@@ -161,6 +162,81 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
     };
   }
 
+  if (route.page === 'workshop') {
+    const url = `${SITE_ORIGIN}${ROUTE_PATHS.WORKSHOP}`;
+    return {
+      title: 'Free Workshops & Certification Courses – Python & AI | Xenosis IT Solutions',
+      description:
+        'Explore free hands-on certification courses from Xenosis IT Solutions, including AI Certification and Python Certification tracks with verified completion certificates.',
+      canonicalUrl: url,
+      noindex: false,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            '@id': `${url}#page`,
+            name: 'Free Workshops & Certification Courses',
+            url,
+            description:
+              'Free self-paced certification courses in Artificial Intelligence and Python programming by Xenosis IT Solutions.',
+            mainEntity: {
+              '@type': 'ItemList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  item: {
+                    '@type': 'Course',
+                    name: 'AI for All: From Basics to GenAI Practice',
+                    url: `${SITE_ORIGIN}${ROUTE_PATHS.FREE_AI_CERTIFICATE}`,
+                    isAccessibleForFree: true,
+                    provider: {
+                      '@type': 'Organization',
+                      name: 'Xenosis IT Solutions',
+                    },
+                  },
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  item: {
+                    '@type': 'Course',
+                    name: PYTHON_COURSE_META.title,
+                    url: `${SITE_ORIGIN}${ROUTE_PATHS.FREE_PYTHON_CERTIFICATE}`,
+                    isAccessibleForFree: true,
+                    provider: {
+                      '@type': 'Organization',
+                      name: 'Xenosis IT Solutions',
+                    },
+                  },
+                },
+              ],
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${url}#breadcrumb`,
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: `${SITE_ORIGIN}/`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Workshop',
+                item: url,
+              },
+            ],
+          },
+        ],
+      },
+    };
+  }
+
   if (route.page === 'free-ai-certificate') {
     const url = `${SITE_ORIGIN}${ROUTE_PATHS.FREE_AI_CERTIFICATE}`;
     return {
@@ -222,6 +298,80 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
                 '@type': 'ListItem',
                 position: 2,
                 name: 'Free AI Certificate',
+                item: url,
+              },
+            ],
+          },
+        ],
+      },
+    };
+  }
+
+  if (route.page === 'free-python-certificate') {
+    const url = `${SITE_ORIGIN}${ROUTE_PATHS.FREE_PYTHON_CERTIFICATE}`;
+    return {
+      title: 'Free Python Certification Course: Beginner to OOPs | Xenosis IT Solutions',
+      description:
+        'Master Python across 8 modules from Beginner to OOPs with 8 Xenosis-branded downloadable PDF notes and 28 separate interactive practice exercises — 100% free.',
+      canonicalUrl: url,
+      noindex: false,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Course',
+            '@id': `${url}#course`,
+            name: PYTHON_COURSE_META.title,
+            description: PYTHON_COURSE_META.subtitle,
+            url,
+            inLanguage: 'en',
+            isAccessibleForFree: true,
+            educationalLevel: 'Beginner to Intermediate',
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'INR',
+              category: 'Free Course',
+              availability: 'https://schema.org/InStock',
+            },
+            provider: {
+              '@type': 'Organization',
+              name: 'Xenosis IT Solutions',
+              url: `${SITE_ORIGIN}/`,
+            },
+          },
+          {
+            '@type': 'FAQPage',
+            '@id': `${url}#faq`,
+            mainEntity: PYTHON_FAQS.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.answer,
+              },
+            })),
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${url}#breadcrumb`,
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: `${SITE_ORIGIN}/`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Workshop',
+                item: `${SITE_ORIGIN}${ROUTE_PATHS.WORKSHOP}`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: 'Python Certification',
                 item: url,
               },
             ],

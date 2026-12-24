@@ -93,23 +93,23 @@ export const Training: React.FC<TrainingProps> = ({ onEnquireTraining, onNavigat
                 onClick={onEnquireTraining}
                 className="px-6 py-3.5 text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] rounded-lg transition-colors flex items-center gap-2 subtle-lift shadow-sm cursor-pointer"
               >
-                <span>Enquire About Training</span>
+                <span>Enquire About Workshop</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               <a
-                href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
+                href={ROUTE_PATHS.WORKSHOP}
                 onClick={(e) => {
                   if (onNavigate) {
                     e.preventDefault();
-                    onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE);
+                    onNavigate(ROUTE_PATHS.WORKSHOP);
                   }
                 }}
-                className="px-5 py-3.5 text-sm font-semibold text-white bg-[#191b22] hover:bg-[#232630] border border-[#2f3445] hover:border-[#ea1d24]/60 rounded-lg transition-colors inline-flex items-center gap-2 subtle-lift"
+                className="px-5 py-3.5 text-sm font-semibold text-white bg-[#191b22] hover:bg-[#232630] border border-[#2f3445] hover:border-[#ea1d24]/60 rounded-lg transition-colors inline-flex items-center gap-2 subtle-lift whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4 text-[#ea1d24]" aria-hidden="true" />
-                <span>Free AI Certification</span>
-                <span className="text-xs font-mono text-emerald-400">FREE</span>
+                <span>View Free Workshops</span>
+                <span className="free-badge-animated px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-emerald-950 bg-emerald-400">FREE</span>
               </a>
             </div>
           </div>

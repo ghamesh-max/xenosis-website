@@ -16,7 +16,9 @@ import { Footer } from './components/Footer';
 import { ConsultationModal } from './components/ConsultationModal';
 import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { TermsAndConditionsPage } from './components/TermsAndConditionsPage';
+import { WorkshopPage } from './components/WorkshopPage';
 import { FreeAiCertificatePage } from './components/FreeAiCertificatePage';
+import { FreePythonCertificatePage } from './components/FreePythonCertificatePage';
 import { EnrollPage } from './components/EnrollPage';
 import { MyCoursesPage } from './components/MyCoursesPage';
 import { CourseDetailPage } from './components/CourseDetailPage';
@@ -116,6 +118,11 @@ function AppShell() {
     setIsConsultationOpen(true);
   };
 
+  const handleRequestCourseUpdates = () => {
+    setSelectedProjectType('Career Guidance, Workshops, Training & Certifications');
+    setIsConsultationOpen(true);
+  };
+
   const handleAppReady = useCallback(() => {
     if (typeof window !== 'undefined' && window.location.hash) {
       const targetId = window.location.hash.slice(1);
@@ -183,7 +190,18 @@ function AppShell() {
           <ServiceDetailPage service={getServiceBySlug(route.slug)} onNavigate={navigate} />
         )}
 
+        {route.page === 'workshop' && (
+          <WorkshopPage
+            onNavigate={navigate}
+            onRequestCourseUpdates={handleRequestCourseUpdates}
+          />
+        )}
+
         {route.page === 'free-ai-certificate' && <FreeAiCertificatePage onNavigate={navigate} />}
+
+        {route.page === 'free-python-certificate' && (
+          <FreePythonCertificatePage onNavigate={navigate} />
+        )}
 
         {route.page === 'enroll' && (
           <ProtectedRoute currentPath={currentPath} onNavigate={navigate}>
