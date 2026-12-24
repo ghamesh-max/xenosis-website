@@ -1176,7 +1176,6 @@ export const FreeAiCertificatePage: React.FC<FreeAiCertificatePageProps> = ({ on
                     <div className="space-y-1">
                       <div className="w-32 h-px bg-neutral-600" aria-hidden="true" />
                       <p className="text-xs font-semibold text-white">Xenosis Engineering Board</p>
-                      <p className="text-[11px] text-neutral-400">MSME Registered • Udyam Verified</p>
                     </div>
 
                     <div className="flex items-center gap-3">

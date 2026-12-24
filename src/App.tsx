@@ -10,7 +10,6 @@ import { Services } from './components/Services';
 import { Process } from './components/Process';
 import { Training } from './components/Training';
 import { WhyXenosis } from './components/WhyXenosis';
-import { Recognition } from './components/Recognition';
 import { FAQ } from './components/FAQ';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
@@ -166,11 +165,6 @@ function AppShell() {
             {/* Why Xenosis: Engineering Principles */}
             <RevealSection>
               <WhyXenosis />
-            </RevealSection>
-
-            {/* MSME Udyam Verified Recognition & Certificate Placeholder */}
-            <RevealSection>
-              <Recognition />
             </RevealSection>
 
             {/* Frequently Asked Questions */}

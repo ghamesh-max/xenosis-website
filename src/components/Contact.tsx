@@ -123,7 +123,7 @@ export const Contact: React.FC<ContactProps> = ({ initialProjectType = '' }) => 
               </div>
               <div className="flex items-center gap-2.5">
                 <MapPin className="w-4 h-4 text-[#ea1d24]" />
-                <span>Headquartered in India • Registered under MSME Udyam</span>
+                <span>Headquartered in India</span>
               </div>
             </div>
           </div>

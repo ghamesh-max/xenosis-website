@@ -2,11 +2,11 @@
 
 > Engineering Excellence, Every Solution, Every Time.
 
-Xenosis IT Solutions is an established software engineering and IT solutions firm based in India, registered and verified under the Government of India's MSME Udyam initiative.
+Xenosis IT Solutions is an established software engineering and IT solutions firm based in India.
 
 ## Pages & Services
 
-- [Home](https://xenosis.in/): Overview of Xenosis IT Solutions, our 4-step engineering process, MSME Udyam verification, FAQ, and direct contact.
+- [Home](https://xenosis.in/): Overview of Xenosis IT Solutions, our 4-step engineering process, FAQ, and direct contact.
 - [AI Web Applications](https://xenosis.in/services/ai-web-applications): Custom web applications, customer portals, internal tools, workflow systems, SaaS products, and AI assistants grounded in your own data.
 - [AEO & SEO](https://xenosis.in/services/aeo-seo): Technical SEO audits, page structure and FAQ writing for answer engines, Schema.org markup, sitemap/robots/llms.txt setup, Core Web Vitals, and honest reporting without ranking promises.
 - [Mobile App Development](https://xenosis.in/services/mobile-app-development): Cross-platform Android and iOS apps built with React Native, backend APIs, login/payments/maps/notifications, and Google Play & Apple App Store publishing.
@@ -22,8 +22,7 @@ Xenosis IT Solutions is an established software engineering and IT solutions fir
 - **Phase 3: Build**: Modular implementation, automated testing, and regular demonstrations.
 - **Phase 4: Launch & Support**: Production cloud deployment, app store release management, monitoring, and post-launch maintenance.
 
-## Verification & Contact
+## Contact
 
-- **Registration**: MSME Registered & Udyam Verified Enterprise (Government of India)
 - **Email**: info@xenosis.in
 - **Website**: https://xenosis.in

@@ -4,7 +4,7 @@
  */
 export const CERTIFICATE_CONFIG = {
   organizationName: 'Xenosis IT Solutions',
-  organizationTagline: 'MSME Registered • Udyam Verified • India',
+  organizationTagline: 'Engineering Excellence • India',
   certificateTitle: 'Certificate of Completion',
   introLine: 'This is to certify that',
   completionPhrasePrefix: 'has successfully completed the',

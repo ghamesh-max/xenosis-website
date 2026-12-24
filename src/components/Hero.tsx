@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { LightTrails } from './LightTrails';
 
 interface HeroProps {
@@ -94,11 +94,6 @@ export const Hero: React.FC<HeroProps> = ({ onStartProject }) => {
 
           {/* Trust Line */}
           <div className="pt-4 border-t border-white/15 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
-            <div className="flex items-center gap-1.5 font-medium text-white">
-              <ShieldCheck className="w-4 h-4 text-[#E50914] shrink-0" />
-              <span>MSME Registered • Udyam Verified</span>
-            </div>
-            <span className="hidden sm:inline text-white/40">|</span>
             <span>Direct Engineer Collaboration</span>
           </div>
         </div>
