@@ -165,25 +165,3 @@
   }
 }
 
-/* Workshop page midnight-violet theme helpers */
-.workshop-grid-bg {
-  background-image:
-    linear-gradient(30deg, rgba(139, 92, 246, 0.055) 12%, transparent 12.5%, transparent 87%, rgba(139, 92, 246, 0.055) 87.5%, rgba(139, 92, 246, 0.055)),
-    linear-gradient(150deg, rgba(139, 92, 246, 0.055) 12%, transparent 12.5%, transparent 87%, rgba(139, 92, 246, 0.055) 87.5%, rgba(139, 92, 246, 0.055)),
-    linear-gradient(30deg, rgba(139, 92, 246, 0.04) 12%, transparent 12.5%, transparent 87%, rgba(139, 92, 246, 0.04) 87.5%, rgba(139, 92, 246, 0.04)),
-    linear-gradient(150deg, rgba(139, 92, 246, 0.04) 12%, transparent 12.5%, transparent 87%, rgba(139, 92, 246, 0.04) 87.5%, rgba(139, 92, 246, 0.04));
-  background-size: 80px 140px;
-  background-position: 0 0, 0 0, 40px 70px, 40px 70px;
-}
-
-.workshop-violet-text {
-  background: linear-gradient(95deg, #c084fc 0%, #9b6dff 48%, #7c83ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.workshop-glow-orb {
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, rgba(99, 102, 241, 0.09) 42%, transparent 72%);
-}
-
