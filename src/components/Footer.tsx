@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, ShieldCheck, ArrowUp } from 'lucide-react';
+import { Mail, ArrowUp } from 'lucide-react';
 import { servicesData } from '../data/servicesData';
 import { ROUTE_PATHS } from '../utils/router';
 
@@ -114,11 +114,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               Software engineering firm in India building AI-based web applications, mobile apps, search and answer
               engine foundations, and autonomous workflows.
             </p>
-
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#12141a] border border-[#232733] text-neutral-300 text-xs">
-              <ShieldCheck className="w-4 h-4 text-[#ea1d24]" />
-              <span>MSME Registered • Udyam Verified</span>
-            </div>
           </div>
 
           {/* Col 2: Quick Links (Home, 5 Service Pages, Terms & Conditions, Contact) */}
@@ -213,7 +208,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-[#1a1c24] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
-          <div>&copy; Xenosis IT Solutions | MSME Registered | Udyam Verified</div>
+          <div>&copy; Xenosis IT Solutions</div>
 
           <div className="flex items-center gap-6">
             <a href="/robots.txt" className="hover:text-neutral-300 transition-colors">

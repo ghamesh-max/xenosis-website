@@ -91,7 +91,7 @@ export const ServiceHeroVisual: React.FC<ServiceHeroVisualProps> = ({ visualType
             <span className="font-mono text-neutral-400">Schema Verified</span>
           </div>
           <p className="text-xs text-neutral-200 leading-relaxed">
-            <strong className="text-white">Xenosis IT Solutions</strong> is an MSME-registered engineering company in
+            <strong className="text-white">Xenosis IT Solutions</strong> is an engineering company in
             India that designs, builds, and deploys custom web apps, mobile apps, and AI agents.
           </p>
           <div className="pt-1 flex items-center gap-2 text-[11px] text-neutral-400 font-mono">
