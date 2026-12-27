@@ -28,6 +28,15 @@ import {
 } from '../utils/certificatePdf';
 import { buildLinkedInAddCertificationUrl } from '../utils/testEngine';
 import { trackEvent } from '../utils/analytics';
+import {
+  FREE_PYTHON_CERT_COURSE_ID,
+  PYTHON_COURSE_META,
+} from '../data/pythonCourseData';
+import { normalizeStringIdList } from '../utils/courseProgress';
+import {
+  areAllPythonModulesCompleted,
+  buildPythonCertificateId,
+} from '../utils/pythonProgress';
 
 interface CertificatePageProps {
   courseId: string;
@@ -70,6 +79,7 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
     setErrorMessage('');
 
     try {
+      const isPythonCourse = courseId === FREE_PYTHON_CERT_COURSE_ID;
       const enrollmentSnap = await findUserCourseEnrollment(user.uid, courseId);
       if (!enrollmentSnap) {
         const key = `not-enrolled:${courseId}`;
@@ -80,12 +90,78 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
             title: 'Enrollment required',
             message: 'Enroll and complete the course to earn your certificate.',
           });
-          onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE);
+          onNavigate(
+            isPythonCourse
+              ? ROUTE_PATHS.FREE_PYTHON_CERTIFICATE
+              : ROUTE_PATHS.FREE_AI_CERTIFICATE
+          );
         }
         return;
       }
 
       const eData = enrollmentSnap.data();
+      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://xenosis.in';
+
+      if (isPythonCourse) {
+        const readModules = normalizeStringIdList(eData.readModules);
+        if (!areAllPythonModulesCompleted(readModules)) {
+          const key = `incomplete:${courseId}`;
+          if (redirectKeyRef.current !== key) {
+            redirectKeyRef.current = key;
+            showToast({
+              type: 'info',
+              title: 'Course not completed yet',
+              message: `Complete all 8 modules and their practice exercises (${readModules.length}/8 done) to unlock your certificate.`,
+            });
+            onNavigate(getCoursePath(courseId));
+          }
+          return;
+        }
+
+        const certId = buildPythonCertificateId(user.uid);
+        const learnerName =
+          typeof eData.fullName === 'string' && eData.fullName.trim()
+            ? eData.fullName.trim()
+            : user.displayName?.trim() || 'Certified Learner';
+        const courseUrl = `${origin}${ROUTE_PATHS.FREE_PYTHON_CERTIFICATE}`;
+
+        const pythonCert: CertificateRenderData = {
+          certId,
+          courseId: FREE_PYTHON_CERT_COURSE_ID,
+          courseTitle: PYTHON_COURSE_META.title,
+          fullName: learnerName,
+          issuedAt: new Date().toISOString(),
+          grade: 'Completed',
+          badgeLabel: 'COMPLETION CREDENTIAL',
+          qrCaption: 'Scan to view course',
+          subline:
+            'Having completed all 8 self-paced Python modules and all 28 hands-on practice exercises, from fundamentals to Object-Oriented Programming.',
+          isClientIssued: true,
+        };
+
+        const qrUrl = await QRCode.toDataURL(courseUrl, {
+          margin: 1,
+          width: 240,
+          color: {
+            dark: '#0e0f13',
+            light: '#ffffff',
+          },
+        });
+
+        setCert(pythonCert);
+        setQrDataUrl(qrUrl);
+        setStatus('ready');
+
+        if (issuedTrackRef.current !== certId) {
+          issuedTrackRef.current = certId;
+          trackEvent('certificate_issued', {
+            courseId,
+            certId,
+          });
+        }
+        return;
+      }
+
       if (eData.courseStatus !== 'completed') {
         const key = `incomplete:${courseId}`;
         if (redirectKeyRef.current !== key) {
@@ -104,7 +180,6 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
         courseId,
       });
 
-      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://xenosis.in';
       const verifyUrl = `${origin}${getVerifyPath(issued.certId)}`;
 
       const qrUrl = await QRCode.toDataURL(verifyUrl, {
@@ -178,7 +253,11 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
   }, [status]);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://xenosis.in';
-  const verifyPath = cert ? getVerifyPath(cert.certId) : '';
+  const verifyPath = cert
+    ? cert.isClientIssued
+      ? ROUTE_PATHS.FREE_PYTHON_CERTIFICATE
+      : getVerifyPath(cert.certId)
+    : '';
   const verifyUrl = cert ? `${origin}${verifyPath}` : '';
 
   const linkedInUrl = cert
@@ -317,7 +396,11 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
                 <div className="space-y-1.5">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400">
                     <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                    <span>Official Verified Credential</span>
+                    <span>
+                      {cert.isClientIssued
+                        ? 'Completion Credential'
+                        : 'Official Verified Credential'}
+                    </span>
                   </span>
                   <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                     Your Certificate is Ready
@@ -380,7 +463,7 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
                   ) : (
                     <>
                       <Copy className="w-4 h-4" aria-hidden="true" />
-                      <span>Copy verification link</span>
+                      <span>{cert.isClientIssued ? 'Copy course link' : 'Copy verification link'}</span>
                     </>
                   )}
                 </button>
@@ -430,7 +513,7 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
 
                         <div className="px-4 py-2 rounded-lg bg-[#1a1d27] border border-[#2e3446] text-center">
                           <div className="text-[10px] font-bold tracking-widest uppercase text-emerald-400">
-                            Verified Credential
+                            {cert.badgeLabel || 'Verified Credential'}
                           </div>
                           <div className="text-xs font-mono font-bold text-neutral-100 mt-0.5">
                             {cert.certId}
@@ -465,12 +548,16 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
                         </div>
 
                         <p className="text-xs text-neutral-400 max-w-2xl mx-auto leading-relaxed">
-                          Having completed all self-paced learning modules and passed all required
-                          assessments
-                          {typeof cert.averageScore === 'number'
-                            ? ` with an average score of ${cert.averageScore}%${cert.grade ? ` (${cert.grade})` : ''}`
-                            : ''}
-                          .
+                          {cert.subline || (
+                            <>
+                              Having completed all self-paced learning modules and passed all required
+                              assessments
+                              {typeof cert.averageScore === 'number'
+                                ? ` with an average score of ${cert.averageScore}%${cert.grade ? ` (${cert.grade})` : ''}`
+                                : ''}
+                              .
+                            </>
+                          )}
                         </p>
                       </div>
 
@@ -520,7 +607,7 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
                             </div>
                           )}
                           <span className="text-[10px] text-neutral-400 mt-1.5">
-                            Scan to verify
+                            {cert.qrCaption || 'Scan to verify'}
                           </span>
                         </div>
                       </div>
@@ -531,7 +618,7 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400 px-1">
                 <span>
-                  Public verification URL:{' '}
+                  {cert.isClientIssued ? 'Course link: ' : 'Public verification URL: '}
                   <a
                     href={verifyPath}
                     onClick={(e) => {

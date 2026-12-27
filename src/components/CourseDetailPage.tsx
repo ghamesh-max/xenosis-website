@@ -26,6 +26,7 @@ import {
 import { db, OperationType, buildFirestoreErrorInfo } from '../lib/firebase';
 import { findUserCourseEnrollment } from '../lib/enrollmentQuery';
 import { isCourseAdminEmail, seedFreeAiCertificationCourse } from '../lib/seedCertificationCourse';
+import { seedFreePythonCertificationCourse } from '../lib/seedPythonCourse';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
@@ -38,6 +39,11 @@ import {
   DEFAULT_STARTER_MODULES,
   FREE_AI_CERT_COURSE_ID,
 } from '../data/certificationData';
+import {
+  FREE_PYTHON_CERT_COURSE_ID,
+  PYTHON_COURSE_META,
+  PYTHON_MODULES,
+} from '../data/pythonCourseData';
 import { getEnrollmentFirestoreErrorMessage } from '../utils/enrollment';
 import {
   CourseModuleRecord,
@@ -46,6 +52,10 @@ import {
   getResumeModuleId,
   normalizeStringIdList,
 } from '../utils/courseProgress';
+import {
+  areAllPythonModulesCompleted,
+  getPracticeProblemsForModule,
+} from '../utils/pythonProgress';
 import {
   ModuleAttemptSummary,
   RawAttemptRecord,
@@ -105,7 +115,10 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
         getDoc(doc(db, 'courses', courseId)),
       ]);
 
-      // Enrolled-only guard: redirect non-enrolled users to the landing page
+      const isPythonCourse = courseId === FREE_PYTHON_CERT_COURSE_ID;
+      const isKnownCourse = courseId === FREE_AI_CERT_COURSE_ID || isPythonCourse;
+
+      // Enrolled-only guard: redirect non-enrolled users to the course landing page
       if (!enrollmentSnap) {
         if (!redirectedRef.current) {
           redirectedRef.current = true;
@@ -114,12 +127,16 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
             title: 'Enrollment required',
             message: 'Enroll in the course to unlock the learning modules.',
           });
-          onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE);
+          onNavigate(
+            isPythonCourse
+              ? ROUTE_PATHS.FREE_PYTHON_CERTIFICATE
+              : ROUTE_PATHS.FREE_AI_CERTIFICATE
+          );
         }
         return;
       }
 
-      if (!courseSnap.exists() && courseId !== FREE_AI_CERT_COURSE_ID) {
+      if (!courseSnap.exists() && !isKnownCourse) {
         setStatus('not-found');
         return;
       }
@@ -140,22 +157,26 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
 
       setEnrollment({ completedModules, readModules, lastModuleId, certificateId });
 
-      // Client-side Firestore read of the learner's own attempts (uid == auth.uid) for best module scores
-      try {
-        const attemptsSnap = await getDocs(
-          query(collection(db, 'attempts'), where('uid', '==', user.uid))
-        );
-        const attemptRows: RawAttemptRecord[] = attemptsSnap.docs.map((d) => {
-          const data = d.data();
-          return {
-            courseId: data.courseId,
-            moduleId: data.moduleId,
-            score: data.score,
-            passed: data.passed,
-          };
-        });
-        setBestScores(computeBestScoresByModule(attemptRows, courseId));
-      } catch {
+      // Client-side Firestore read of the learner's own attempts (uid == auth.uid) for best module scores (AI course only)
+      if (!isPythonCourse) {
+        try {
+          const attemptsSnap = await getDocs(
+            query(collection(db, 'attempts'), where('uid', '==', user.uid))
+          );
+          const attemptRows: RawAttemptRecord[] = attemptsSnap.docs.map((d) => {
+            const data = d.data();
+            return {
+              courseId: data.courseId,
+              moduleId: data.moduleId,
+              score: data.score,
+              passed: data.passed,
+            };
+          });
+          setBestScores(computeBestScoresByModule(attemptRows, courseId));
+        } catch {
+          setBestScores({});
+        }
+      } else {
         setBestScores({});
       }
 
@@ -198,7 +219,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
           'Firestore Error: ',
           JSON.stringify(buildFirestoreErrorInfo(modError, OperationType.LIST, modulesPath))
         );
-        if (courseId !== FREE_AI_CERT_COURSE_ID) {
+        if (!isKnownCourse) {
           const friendly = getEnrollmentFirestoreErrorMessage(modError);
           setErrorMessage(friendly.message);
           setStatus('error');
@@ -208,16 +229,20 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
 
       // If signed in as course admin and course doc or modules subcollection are still missing, seed them once
       if (
-        courseId === FREE_AI_CERT_COURSE_ID &&
+        isKnownCourse &&
         isCourseAdminEmail(user.email) &&
         (!courseSnap.exists() || loadedModules.length === 0)
       ) {
-        const seedResult = await seedFreeAiCertificationCourse();
+        const seedResult = isPythonCourse
+          ? await seedFreePythonCertificationCourse()
+          : await seedFreeAiCertificationCourse();
         if (seedResult.createdCourse || seedResult.createdModules) {
           showToast({
             type: 'success',
             title: 'Course initialized in Firestore',
-            message: 'Created free-ai-certification and starter modules in your database.',
+            message: isPythonCourse
+              ? 'Created free-python-certification and all 8 modules in your database.'
+              : 'Created free-ai-certification and starter modules in your database.',
           });
         }
         if (seedResult.createdCourse) {
@@ -240,12 +265,24 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
         }
       }
 
-      if (loadedModules.length === 0 && courseId === FREE_AI_CERT_COURSE_ID) {
-        loadedModules = DEFAULT_STARTER_MODULES;
+      if (loadedModules.length === 0) {
+        if (courseId === FREE_AI_CERT_COURSE_ID) {
+          loadedModules = DEFAULT_STARTER_MODULES;
+        } else if (isPythonCourse) {
+          loadedModules = PYTHON_MODULES.map((mod) => ({
+            id: mod.id,
+            order: mod.order,
+            title: mod.title,
+            summary: mod.summary,
+            content: mod.markdownContent,
+            passPercent: 70,
+          }));
+        }
       }
 
-      const fallbackTitle =
-        courseId === FREE_AI_CERT_COURSE_ID
+      const fallbackTitle = isPythonCourse
+        ? PYTHON_COURSE_META.title
+        : courseId === FREE_AI_CERT_COURSE_ID
           ? DEFAULT_CERTIFICATION_COURSE.title
           : courseId
               .split(/[-_]+/)
@@ -261,16 +298,20 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
       const rawHours =
         cData && typeof cData.estimatedHours === 'number' && Number.isFinite(cData.estimatedHours) && cData.estimatedHours > 0
           ? cData.estimatedHours
-          : courseId === FREE_AI_CERT_COURSE_ID
-            ? DEFAULT_CERTIFICATION_COURSE.estimatedHours
-            : null;
+          : isPythonCourse
+            ? 6
+            : courseId === FREE_AI_CERT_COURSE_ID
+              ? DEFAULT_CERTIFICATION_COURSE.estimatedHours
+              : null;
 
       setCourse({
         title: cData && typeof cData.title === 'string' && cData.title.trim() ? cData.title.trim() : fallbackTitle,
         description:
           cData && typeof cData.description === 'string' && cData.description.trim()
             ? cData.description.trim()
-            : DEFAULT_CERTIFICATION_COURSE.subtitle,
+            : isPythonCourse
+              ? PYTHON_COURSE_META.subtitle
+              : DEFAULT_CERTIFICATION_COURSE.subtitle,
         totalModules: rawTotal > 0 ? rawTotal : loadedModules.length,
         estimatedHours: rawHours,
       });
@@ -293,9 +334,14 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
     void loadCourseData();
   }, [loadCourseData]);
 
+  const isPythonCourse = courseId === FREE_PYTHON_CERT_COURSE_ID;
+  const effectiveCompleted = isPythonCourse
+    ? enrollment.readModules
+    : enrollment.completedModules;
+
   const modulesWithStatus = computeModulesWithStatus(
     modules,
-    enrollment.completedModules,
+    effectiveCompleted,
     enrollment.readModules
   );
 
@@ -303,20 +349,22 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
     course && course.totalModules > 0 ? course.totalModules : modulesWithStatus.length;
 
   const progress = computeProgressStats(
-    enrollment.completedModules,
+    effectiveCompleted,
     effectiveTotalModules,
     enrollment.readModules
   );
 
   const resumeModuleId = getResumeModuleId(
     modulesWithStatus,
-    enrollment.completedModules,
+    effectiveCompleted,
     enrollment.lastModuleId
   );
 
   const resumeModule = resumeModuleId
     ? modulesWithStatus.find((m) => m.id === resumeModuleId) || null
     : null;
+  const allPythonCompleted =
+    isPythonCourse && areAllPythonModulesCompleted(enrollment.readModules);
 
   const primaryCtaLabel =
     progress.derivedStatus === 'completed'
@@ -503,15 +551,28 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
                   </button>
                 )}
 
-                {(progress.derivedStatus === 'completed' || Boolean(enrollment.certificateId)) && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(getCertificatePath(courseId))}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-colors cursor-pointer subtle-lift"
-                  >
-                    <Award className="w-4 h-4" aria-hidden="true" />
-                    <span>View Certificate</span>
-                  </button>
+                {isPythonCourse ? (
+                  allPythonCompleted && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(getCertificatePath(courseId))}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-colors cursor-pointer subtle-lift"
+                    >
+                      <Award className="w-4 h-4" aria-hidden="true" />
+                      <span>View &amp; Download Certificate</span>
+                    </button>
+                  )
+                ) : (
+                  (progress.derivedStatus === 'completed' || Boolean(enrollment.certificateId)) && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(getCertificatePath(courseId))}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-colors cursor-pointer subtle-lift"
+                    >
+                      <Award className="w-4 h-4" aria-hidden="true" />
+                      <span>View Certificate</span>
+                    </button>
+                  )
                 )}
 
                 {resumeModule && progress.derivedStatus !== 'completed' && (
@@ -528,7 +589,9 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Course Modules</h2>
                   <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-                    Modules unlock sequentially as you complete each module&apos;s test.
+                    {isPythonCourse
+                      ? "Modules unlock sequentially as you finish each module's notes and practice exercises."
+                      : "Modules unlock sequentially as you complete each module's test."}
                   </p>
                 </div>
                 <span className="text-xs font-mono text-neutral-400">
@@ -639,7 +702,13 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({ courseId, on
                               </p>
 
                               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[11px] text-neutral-500">
-                                <span>Pass score: {mod.passPercent}%</span>
+                                {isPythonCourse ? (
+                                  <span>
+                                    PDF Notes + {getPracticeProblemsForModule(mod.id).length} practice exercises
+                                  </span>
+                                ) : (
+                                  <span>Pass score: {mod.passPercent}%</span>
+                                )}
                                 {bestScores[mod.id] && (
                                   <span
                                     className={`inline-flex items-center gap-1 font-semibold ${

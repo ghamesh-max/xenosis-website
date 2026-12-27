@@ -23,6 +23,7 @@ import { db, OperationType, buildFirestoreErrorInfo } from '../lib/firebase';
 import { useAuth } from '../context/AuthContext';
 import { ROUTE_PATHS, getCertificatePath, getCoursePath } from '../utils/router';
 import { DEFAULT_CERTIFICATION_COURSE, FREE_AI_CERT_COURSE_ID } from '../data/certificationData';
+import { FREE_PYTHON_CERT_COURSE_ID, PYTHON_COURSE_META } from '../data/pythonCourseData';
 import {
   parseFirestoreTimestamp,
   getEnrollmentFirestoreErrorMessage,
@@ -66,11 +67,41 @@ function formatFallbackTitle(courseId: string): string {
   if (courseId === FREE_AI_CERT_COURSE_ID) {
     return DEFAULT_CERTIFICATION_COURSE.title;
   }
+  if (courseId === FREE_PYTHON_CERT_COURSE_ID) {
+    return PYTHON_COURSE_META.title;
+  }
   return courseId
     .split(/[-_]+/)
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
+}
+
+function getFallbackDescription(courseId: string): string {
+  if (courseId === FREE_PYTHON_CERT_COURSE_ID) {
+    return PYTHON_COURSE_META.subtitle;
+  }
+  return DEFAULT_CERTIFICATION_COURSE.subtitle;
+}
+
+function getFallbackTotalModules(courseId: string): number {
+  if (courseId === FREE_PYTHON_CERT_COURSE_ID) {
+    return PYTHON_COURSE_META.totalModules;
+  }
+  if (courseId === FREE_AI_CERT_COURSE_ID) {
+    return DEFAULT_CERTIFICATION_COURSE.totalModules;
+  }
+  return 0;
+}
+
+function getFallbackHours(courseId: string): number | null {
+  if (courseId === FREE_PYTHON_CERT_COURSE_ID) {
+    return 6;
+  }
+  if (courseId === FREE_AI_CERT_COURSE_ID) {
+    return DEFAULT_CERTIFICATION_COURSE.estimatedHours;
+  }
+  return null;
 }
 
 export const MyCoursesPage: React.FC<MyCoursesPageProps> = ({ onNavigate }) => {
@@ -125,17 +156,13 @@ export const MyCoursesPage: React.FC<MyCoursesPageProps> = ({ onNavigate }) => {
               const rawTotal =
                 typeof cData.totalModules === 'number' && Number.isFinite(cData.totalModules) && cData.totalModules > 0
                   ? Math.floor(cData.totalModules)
-                  : courseId === FREE_AI_CERT_COURSE_ID
-                    ? DEFAULT_CERTIFICATION_COURSE.totalModules
-                    : 0;
+                  : getFallbackTotalModules(courseId);
               const rawHours =
                 typeof cData.estimatedHours === 'number' &&
                 Number.isFinite(cData.estimatedHours) &&
                 cData.estimatedHours > 0
                   ? cData.estimatedHours
-                  : courseId === FREE_AI_CERT_COURSE_ID
-                    ? DEFAULT_CERTIFICATION_COURSE.estimatedHours
-                    : null;
+                  : getFallbackHours(courseId);
 
               courseMap.set(courseId, {
                 title:
@@ -145,7 +172,7 @@ export const MyCoursesPage: React.FC<MyCoursesPageProps> = ({ onNavigate }) => {
                 description:
                   typeof cData.description === 'string' && cData.description.trim()
                     ? cData.description.trim()
-                    : DEFAULT_CERTIFICATION_COURSE.subtitle,
+                    : getFallbackDescription(courseId),
                 thumbnail: rawThumb,
                 totalModules: rawTotal,
                 estimatedHours: rawHours,
@@ -168,14 +195,10 @@ export const MyCoursesPage: React.FC<MyCoursesPageProps> = ({ onNavigate }) => {
           id: docItem.id,
           courseId,
           courseTitle: meta?.title || formatFallbackTitle(courseId),
-          courseDescription: meta?.description || DEFAULT_CERTIFICATION_COURSE.subtitle,
+          courseDescription: meta?.description || getFallbackDescription(courseId),
           thumbnail: meta?.thumbnail || null,
-          totalModules:
-            meta?.totalModules ??
-            (courseId === FREE_AI_CERT_COURSE_ID ? DEFAULT_CERTIFICATION_COURSE.totalModules : 0),
-          estimatedHours:
-            meta?.estimatedHours ??
-            (courseId === FREE_AI_CERT_COURSE_ID ? DEFAULT_CERTIFICATION_COURSE.estimatedHours : null),
+          totalModules: meta?.totalModules ?? getFallbackTotalModules(courseId),
+          estimatedHours: meta?.estimatedHours ?? getFallbackHours(courseId),
           fullName:
             typeof d.fullName === 'string' && d.fullName.trim()
               ? d.fullName.trim()
@@ -224,15 +247,15 @@ export const MyCoursesPage: React.FC<MyCoursesPageProps> = ({ onNavigate }) => {
           </div>
 
           <a
-            href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
+            href={ROUTE_PATHS.WORKSHOP}
             onClick={(e) => {
               e.preventDefault();
-              onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE);
+              onNavigate(ROUTE_PATHS.WORKSHOP);
             }}
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-medium text-neutral-200 hover:text-white bg-[#14161e] hover:bg-[#1c1f2b] border border-[#262a37] rounded-lg transition-colors self-start sm:self-auto"
           >
             <Sparkles className="w-4 h-4 text-[#ea1d24]" aria-hidden="true" />
-            <span>Free AI Certificate</span>
+            <span>Explore Workshops</span>
           </a>
         </div>
 
@@ -293,21 +316,30 @@ export const MyCoursesPage: React.FC<MyCoursesPageProps> = ({ onNavigate }) => {
             <div className="space-y-2">
               <h2 className="text-xl font-bold text-white">You haven&apos;t enrolled yet</h2>
               <p className="text-sm text-neutral-400 max-w-md mx-auto leading-relaxed">
-                Enroll in our self-paced Free AI Certificate program during the limited-time free offer to start
-                building practical GenAI skills and earn a verified certificate.
+                Explore our free self-paced Workshop courses in Python and Generative AI to unlock modules and start learning.
               </p>
             </div>
-            <div className="pt-1">
+            <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={ROUTE_PATHS.FREE_PYTHON_CERTIFICATE}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(ROUTE_PATHS.FREE_PYTHON_CERTIFICATE);
+                }}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] rounded-lg transition-colors shadow-sm subtle-lift"
+              >
+                <span>Explore Python Course</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
               <a
                 href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE);
                 }}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] rounded-lg transition-colors shadow-sm subtle-lift"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-neutral-200 hover:text-white bg-[#1a1d27] hover:bg-[#232735] border border-[#2b3040] rounded-lg transition-colors"
               >
-                <span>Explore Free AI Certificate</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <span>Explore AI Course</span>
               </a>
             </div>
           </div>
@@ -317,9 +349,10 @@ export const MyCoursesPage: React.FC<MyCoursesPageProps> = ({ onNavigate }) => {
         {status === 'ready' && enrollments.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {enrollments.map((item) => {
-              // Progress is strictly computed on the client from completedModules.length / totalModules
-              const progress = computeProgressStats(item.completedModules, item.totalModules, item.readModules);
-              const computedAction = getMyCourseCardAction(item.completedModules, item.totalModules, item.readModules);
+              const isPythonCourse = item.courseId === FREE_PYTHON_CERT_COURSE_ID;
+              const effectiveCompleted = isPythonCourse ? item.readModules : item.completedModules;
+              const progress = computeProgressStats(effectiveCompleted, item.totalModules, item.readModules);
+              const computedAction = getMyCourseCardAction(effectiveCompleted, item.totalModules, item.readModules);
               const action = item.certificateId
                 ? {
                     label: 'View Certificate' as const,

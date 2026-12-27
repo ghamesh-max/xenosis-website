@@ -13,12 +13,16 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Award,
   BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  Download,
+  ExternalLink,
+  FileText,
   Loader2,
   Lock,
   Play,
@@ -30,6 +34,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
   ROUTE_PATHS,
+  getCertificatePath,
   getCoursePath,
   getModulePath,
   getModuleTestPath,
@@ -39,6 +44,11 @@ import {
   DEFAULT_STARTER_MODULES,
   FREE_AI_CERT_COURSE_ID,
 } from '../data/certificationData';
+import {
+  FREE_PYTHON_CERT_COURSE_ID,
+  PYTHON_COURSE_META,
+  PYTHON_MODULES,
+} from '../data/pythonCourseData';
 import {
   getEnrollmentDocId,
   getEnrollmentFirestoreErrorMessage,
@@ -53,7 +63,16 @@ import {
   normalizeStringIdList,
   parseVideoEmbed,
 } from '../utils/courseProgress';
+import {
+  areAllPythonModulesCompleted,
+  getModuleCompletionReadiness,
+  getPracticeProblemsForModule,
+  loadPythonLocalProgress,
+  savePythonCompletedExercises,
+  savePythonNotesReviewed,
+} from '../utils/pythonProgress';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { PracticeProblemCard } from './PracticeProblemCard';
 
 interface ModulePlayerPageProps {
   courseId: string;
@@ -81,6 +100,14 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
   const [readModules, setReadModules] = useState<string[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [savingRead, setSavingRead] = useState<boolean>(false);
+  const [notesReviewed, setNotesReviewed] = useState<Set<string>>(() => new Set());
+  const [completedExercises, setCompletedExercises] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    const local = loadPythonLocalProgress(user?.uid);
+    setNotesReviewed(local.notesReviewed);
+    setCompletedExercises(local.completedExercises);
+  }, [user?.uid]);
 
   const loadModuleContext = useCallback(async () => {
     if (!user) return;
@@ -99,6 +126,9 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
         getDoc(doc(db, 'courses', courseId)),
       ]);
 
+      const isPythonCourse = courseId === FREE_PYTHON_CERT_COURSE_ID;
+      const isKnownCourse = courseId === FREE_AI_CERT_COURSE_ID || isPythonCourse;
+
       // Enrolled-only guard
       if (!enrollmentSnap) {
         const key = `not-enrolled:${courseId}`;
@@ -109,12 +139,16 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
             title: 'Enrollment required',
             message: 'Enroll in the course to access learning modules.',
           });
-          onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE);
+          onNavigate(
+            isPythonCourse
+              ? ROUTE_PATHS.FREE_PYTHON_CERTIFICATE
+              : ROUTE_PATHS.FREE_AI_CERTIFICATE
+          );
         }
         return;
       }
 
-      if (!courseSnap.exists() && courseId !== FREE_AI_CERT_COURSE_ID) {
+      if (!courseSnap.exists() && !isKnownCourse) {
         setStatus('course-not-found');
         return;
       }
@@ -165,7 +199,7 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
           'Firestore Error: ',
           JSON.stringify(buildFirestoreErrorInfo(modError, OperationType.LIST, modulesPath))
         );
-        if (courseId !== FREE_AI_CERT_COURSE_ID) {
+        if (!isKnownCourse) {
           const friendly = getEnrollmentFirestoreErrorMessage(modError);
           setErrorMessage(friendly.message);
           setStatus('error');
@@ -173,8 +207,19 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
         }
       }
 
-      if (loadedModules.length === 0 && courseId === FREE_AI_CERT_COURSE_ID) {
-        loadedModules = DEFAULT_STARTER_MODULES;
+      if (loadedModules.length === 0) {
+        if (courseId === FREE_AI_CERT_COURSE_ID) {
+          loadedModules = DEFAULT_STARTER_MODULES;
+        } else if (isPythonCourse) {
+          loadedModules = PYTHON_MODULES.map((mod) => ({
+            id: mod.id,
+            order: mod.order,
+            title: mod.title,
+            summary: mod.summary,
+            content: mod.markdownContent,
+            passPercent: 70,
+          }));
+        }
       }
 
       const foundModule = loadedModules.find((m) => m.id === moduleId);
@@ -182,29 +227,35 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
         setCourseTitle(
           cData && typeof cData.title === 'string' && cData.title.trim()
             ? cData.title.trim()
-            : DEFAULT_CERTIFICATION_COURSE.title
+            : isPythonCourse
+              ? PYTHON_COURSE_META.title
+              : DEFAULT_CERTIFICATION_COURSE.title
         );
         setStatus('module-not-found');
         return;
       }
 
       // Block access to locked modules -> redirect back to course overview with toast
-      if (!isModuleUnlocked(loadedModules, moduleId, loadedCompleted)) {
+      const unlockSource = isPythonCourse ? loadedRead : loadedCompleted;
+      if (!isModuleUnlocked(loadedModules, moduleId, unlockSource)) {
         const key = `locked:${courseId}:${moduleId}`;
         if (redirectKeyRef.current !== key) {
           redirectKeyRef.current = key;
           showToast({
             type: 'info',
             title: 'Module locked',
-            message: 'Complete the previous module first to unlock this module.',
+            message: isPythonCourse
+              ? 'Mark the previous module as done first to unlock this module.'
+              : 'Complete the previous module first to unlock this module.',
           });
           onNavigate(getCoursePath(courseId));
         }
         return;
       }
 
-      const fallbackTitle =
-        courseId === FREE_AI_CERT_COURSE_ID
+      const fallbackTitle = isPythonCourse
+        ? PYTHON_COURSE_META.title
+        : courseId === FREE_AI_CERT_COURSE_ID
           ? DEFAULT_CERTIFICATION_COURSE.title
           : courseId
               .split(/[-_]+/)
@@ -253,17 +304,73 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
     void loadModuleContext();
   }, [loadModuleContext]);
 
-  const modulesWithStatus = computeModulesWithStatus(modules, completedModules, readModules);
+  const isPythonCourse = courseId === FREE_PYTHON_CERT_COURSE_ID;
+  const effectiveCompleted = isPythonCourse ? readModules : completedModules;
+
+  const modulesWithStatus = computeModulesWithStatus(modules, effectiveCompleted, readModules);
   const currentModule: ModuleWithStatus | null =
     modulesWithStatus.find((m) => m.id === moduleId) || null;
   const currentIndex = modulesWithStatus.findIndex((m) => m.id === moduleId);
   const effectiveTotal = totalModules > 0 ? totalModules : modulesWithStatus.length;
-  const progress = computeProgressStats(completedModules, effectiveTotal, readModules);
-  const adjacent = getAdjacentUnlockedModules(modulesWithStatus, moduleId, completedModules);
+  const progress = computeProgressStats(effectiveCompleted, effectiveTotal, readModules);
+  const adjacent = getAdjacentUnlockedModules(modulesWithStatus, moduleId, effectiveCompleted);
   const parsedVideo = parseVideoEmbed(currentModule?.videoUrl);
+  const pythonModuleMeta = isPythonCourse
+    ? PYTHON_MODULES.find((m) => m.id === moduleId) ?? null
+    : null;
+  const pythonModuleProblems = isPythonCourse ? getPracticeProblemsForModule(moduleId) : [];
+  const rawReadiness = getModuleCompletionReadiness(moduleId, notesReviewed, completedExercises);
+  const isCurrentModuleDone = currentModule?.accessStatus === 'completed';
+  const effectiveNotesDone = isCurrentModuleDone || rawReadiness.notesDone;
+  const effectiveAllExercisesDone = isCurrentModuleDone || rawReadiness.allExercisesDone;
+  const effectiveExercisesDoneCount = isCurrentModuleDone
+    ? rawReadiness.exercisesTotalCount
+    : rawReadiness.exercisesDoneCount;
+  const effectiveCanMarkDone = effectiveNotesDone && effectiveAllExercisesDone;
+  const allPythonCompleted = isPythonCourse && areAllPythonModulesCompleted(readModules);
+
+  const handleMarkNotesStudied = (targetModuleId: string, silent = false) => {
+    setNotesReviewed((prev) => {
+      if (prev.has(targetModuleId)) return prev;
+      const next = new Set(prev);
+      next.add(targetModuleId);
+      savePythonNotesReviewed(user?.uid, next);
+      if (!silent) {
+        showToast({
+          type: 'success',
+          title: 'Practice exercises unlocked',
+          message: 'Complete the exercises below to finish this module.',
+        });
+      }
+      return next;
+    });
+  };
+
+  const handleToggleExerciseDone = (exerciseId: string) => {
+    setCompletedExercises((prev) => {
+      const next = new Set(prev);
+      if (next.has(exerciseId)) {
+        next.delete(exerciseId);
+      } else {
+        next.add(exerciseId);
+      }
+      savePythonCompletedExercises(user?.uid, next);
+      return next;
+    });
+  };
 
   const handleMarkAsReadAndTakeTest = async () => {
     if (!user || !currentModule || savingRead) return;
+    if (isPythonCourse && !effectiveCanMarkDone) {
+      showToast({
+        type: 'info',
+        title: 'Finish steps 1 and 2 first',
+        message: !effectiveNotesDone
+          ? 'Review the notes or PDF to unlock this module’s practice exercises.'
+          : `Mark all ${rawReadiness.exercisesTotalCount} practice exercises as solved before completing this module.`,
+      });
+      return;
+    }
     setSavingRead(true);
 
     const enrollmentId = getEnrollmentDocId(user.uid, courseId);
@@ -278,12 +385,32 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
       });
 
       setReadModules((prev) => (prev.includes(moduleId) ? prev : [...prev, moduleId]));
-      showToast({
-        type: 'success',
-        title: 'Module marked as read',
-        message: 'Opening module test...',
-      });
-      onNavigate(getModuleTestPath(courseId, moduleId));
+      if (isPythonCourse) {
+        const nextCandidate =
+          currentIndex >= 0 && currentIndex < modulesWithStatus.length - 1
+            ? modulesWithStatus[currentIndex + 1]
+            : null;
+        if (nextCandidate) {
+          showToast({
+            type: 'success',
+            title: `Module ${currentModule.order} completed`,
+            message: `Module ${nextCandidate.order} is now unlocked.`,
+          });
+        } else {
+          showToast({
+            type: 'success',
+            title: 'Course completed!',
+            message: 'You have marked all 8 Python modules as done.',
+          });
+        }
+      } else {
+        showToast({
+          type: 'success',
+          title: 'Module marked as read',
+          message: 'Opening module test...',
+        });
+        onNavigate(getModuleTestPath(courseId, moduleId));
+      }
     } catch (error) {
       console.error(
         'Firestore Error: ',
@@ -292,7 +419,7 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
       const friendly = getEnrollmentFirestoreErrorMessage(error);
       showToast({
         type: 'error',
-        title: 'Could not save reading progress',
+        title: 'Could not save progress',
         message: friendly.message,
       });
     } finally {
@@ -614,9 +741,11 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
                           <span>Marked as read</span>
                         </span>
                       )}
-                      <span className="text-xs font-mono text-neutral-400">
-                        Pass: {currentModule.passPercent}%
-                      </span>
+                      {!isPythonCourse && (
+                        <span className="text-xs font-mono text-neutral-400">
+                          Pass: {currentModule.passPercent}%
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -657,44 +786,239 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
                   </div>
                 )}
 
+                {/* Attached Xenosis PDF Notes Card for Python modules (Open + Download only) */}
+                {pythonModuleMeta && (
+                  <div className="bg-[#14161e] border border-[#2a2f40] rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-lg bg-[#ea1d24]/15 border border-[#ea1d24]/30 flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5 text-[#ea1d24]" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-[#ea1d24]">
+                          Attached Module Notes PDF
+                        </div>
+                        <div className="text-sm sm:text-base font-bold text-white truncate">
+                          {pythonModuleMeta.pdfFileName}
+                        </div>
+                        <div className="text-xs text-neutral-400">
+                          Xenosis Red / Black / White edition · Clean concept notes
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <a
+                        href={pythonModuleMeta.pdfPath}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => handleMarkNotesStudied(moduleId, true)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-neutral-200 hover:text-white bg-[#1c202c] hover:bg-[#252a3a] border border-[#30364a] transition-colors whitespace-nowrap"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Open PDF</span>
+                      </a>
+
+                      <a
+                        href={pythonModuleMeta.pdfPath}
+                        download={pythonModuleMeta.pdfFileName}
+                        onClick={() => handleMarkNotesStudied(moduleId, true)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] transition-colors whitespace-nowrap"
+                      >
+                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Download PDF</span>
+                      </a>
+                    </div>
+                  </div>
+                )}
+
                 {/* Lesson Markdown Content */}
-                <div className="bg-[#14161e] border border-[#262a37] rounded-2xl p-6 sm:p-8 lg:p-10">
+                <div className="bg-[#14161e] border border-[#262a37] rounded-2xl p-6 sm:p-8 lg:p-10 space-y-6">
                   <MarkdownRenderer content={currentModule.content} />
+
+                  {isPythonCourse && (
+                    <div className="pt-6 border-t border-[#232733] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[#ea1d24]">
+                          Step 1 of 3 · Notes &amp; PDF
+                        </p>
+                        <p className="text-xs sm:text-sm text-neutral-300">
+                          {effectiveNotesDone
+                            ? 'Notes completed — practice exercises below are unlocked.'
+                            : 'Open/download the PDF or confirm you have read these notes to unlock practice.'}
+                        </p>
+                      </div>
+
+                      {effectiveNotesDone ? (
+                        <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 whitespace-nowrap shrink-0">
+                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                          <span>Notes Completed</span>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleMarkNotesStudied(moduleId)}
+                          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                          <span>I&apos;ve Finished Notes · Unlock Practice</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
 
-                {/* Mark as Read & Take Test Action Card */}
+                {/* Inline Practice Problems Section (Step 2) for Python Modules */}
+                {isPythonCourse && (
+                  <section
+                    aria-label={`Module ${currentModule.order} Practice Problems`}
+                    className="bg-[#14161e] border border-[#262a37] rounded-2xl p-6 sm:p-8 space-y-5"
+                  >
+                    <div className="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-[#232733]">
+                      <div className="space-y-1">
+                        <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[#ea1d24]">
+                          Step 2 of 3 · Practice Exercises
+                        </p>
+                        <h2 className="text-lg sm:text-xl font-bold text-white">
+                          Module {currentModule.order} Practice Problems
+                        </h2>
+                        <p className="text-xs sm:text-sm text-neutral-400">
+                          Solve all exercises for this module and mark each solved to unlock completion.
+                        </p>
+                      </div>
+                      <span className="text-xs font-mono font-semibold text-neutral-200 tabular-nums px-3 py-1.5 rounded-lg bg-[#101218] border border-[#262a37]">
+                        {effectiveExercisesDoneCount}/{rawReadiness.exercisesTotalCount} solved
+                      </span>
+                    </div>
+
+                    {!effectiveNotesDone ? (
+                      <div className="rounded-xl bg-[#101218] border border-dashed border-[#2c3142] p-6 sm:p-8 text-center space-y-3">
+                        <div className="w-10 h-10 mx-auto rounded-full bg-[#1a1d27] border border-[#2c3142] flex items-center justify-center text-neutral-400">
+                          <Lock className="w-4 h-4" aria-hidden="true" />
+                        </div>
+                        <div className="space-y-1">
+                          <h3 className="text-sm sm:text-base font-semibold text-white">
+                            Complete Step 1 to unlock practice exercises
+                          </h3>
+                          <p className="text-xs sm:text-sm text-neutral-400 max-w-md mx-auto">
+                            Open or download the Xenosis PDF notes, or click &ldquo;I&apos;ve Finished Notes · Unlock Practice&rdquo; above.
+                          </p>
+                        </div>
+                      </div>
+                    ) : pythonModuleProblems.length === 0 ? (
+                      <p className="text-sm text-neutral-400">
+                        No practice exercises are attached to this module.
+                      </p>
+                    ) : (
+                      <div className="space-y-4">
+                        {pythonModuleProblems.map((problem) => (
+                          <PracticeProblemCard
+                            key={problem.id}
+                            problem={problem}
+                            isDone={isCurrentModuleDone || completedExercises.has(problem.id)}
+                            onToggleDone={handleToggleExerciseDone}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {/* Complete Module (Step 3) / Mark as Read & Take Test Action Card */}
                 <div className="bg-[#14161e] border border-[#2a2f3e] rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                   <div className="space-y-1">
+                    {isPythonCourse && (
+                      <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[#ea1d24]">
+                        Step 3 of 3 · Complete Module
+                      </p>
+                    )}
                     <h2 className="text-base sm:text-lg font-bold text-white">
-                      {currentModule.accessStatus === 'completed'
-                        ? 'Module completed — ready to review the test?'
-                        : 'Finished reading this module?'}
+                      {isPythonCourse
+                        ? currentModule.accessStatus === 'completed'
+                          ? allPythonCompleted
+                            ? 'All 8 modules completed — certificate ready!'
+                            : 'Module completed'
+                          : effectiveCanMarkDone
+                            ? `Ready to complete Module ${currentModule.order}`
+                            : `Complete Steps 1 & 2 to finish Module ${currentModule.order}`
+                        : currentModule.accessStatus === 'completed'
+                          ? 'Module completed — ready to review the test?'
+                          : 'Finished reading this module?'}
                     </h2>
                     <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                      Self-paced learning with no time limits. Save your reading progress and proceed to the module
-                      test (pass mark: {currentModule.passPercent}%).
+                      {isPythonCourse
+                        ? currentModule.accessStatus === 'completed'
+                          ? allPythonCompleted
+                            ? 'Download your Xenosis Python Certification Course PDF certificate.'
+                            : adjacent.nextModule
+                              ? `Module ${adjacent.nextModule.order} is unlocked. Click Next below to continue.`
+                              : 'All modules done.'
+                          : !effectiveNotesDone
+                            ? 'Finish studying the notes/PDF in Step 1 first.'
+                            : !effectiveAllExercisesDone
+                              ? `Solve ${rawReadiness.exercisesTotalCount - effectiveExercisesDoneCount} remaining practice ${
+                                  rawReadiness.exercisesTotalCount - effectiveExercisesDoneCount === 1
+                                    ? 'exercise'
+                                    : 'exercises'
+                                } in Step 2.`
+                              : currentIndex < modulesWithStatus.length - 1
+                                ? `Great work! Complete Module ${currentModule.order} to unlock Module ${currentModule.order + 1}.`
+                                : 'Great work! Complete this final module to unlock your certificate.'
+                        : `Self-paced learning with no time limits. Save your reading progress and proceed to the module test (pass mark: ${currentModule.passPercent}%).`}
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={savingRead}
-                    onClick={() => void handleMarkAsReadAndTakeTest()}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-md subtle-lift cursor-pointer"
-                  >
-                    {savingRead ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                        <span>Saving progress…</span>
-                      </>
-                    ) : (
-                      <>
-                        <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
-                        <span>Mark as read &amp; Take Test</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                      </>
-                    )}
-                  </button>
+                  {isPythonCourse && allPythonCompleted ? (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(getCertificatePath(courseId))}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors whitespace-nowrap shrink-0 shadow-md subtle-lift cursor-pointer"
+                    >
+                      <Award className="w-4 h-4" aria-hidden="true" />
+                      <span>View &amp; Download Certificate</span>
+                    </button>
+                  ) : isPythonCourse && currentModule.accessStatus === 'completed' ? (
+                    <span className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 whitespace-nowrap shrink-0">
+                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                      <span>Completed</span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={savingRead || (isPythonCourse && !effectiveCanMarkDone)}
+                      onClick={() => void handleMarkAsReadAndTakeTest()}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-md subtle-lift cursor-pointer"
+                    >
+                      {savingRead ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                          <span>Saving progress…</span>
+                        </>
+                      ) : isPythonCourse ? (
+                        <>
+                          {effectiveCanMarkDone ? (
+                            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                          ) : (
+                            <Lock className="w-4 h-4" aria-hidden="true" />
+                          )}
+                          <span>
+                            {!effectiveNotesDone
+                              ? 'Read Notes First'
+                              : !effectiveAllExercisesDone
+                                ? `Solve ${rawReadiness.exercisesTotalCount - effectiveExercisesDoneCount} More`
+                                : currentIndex < modulesWithStatus.length - 1
+                                  ? `Complete Module ${currentModule.order}`
+                                  : 'Complete Course & Unlock Certificate'}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
+                          <span>Mark as read &amp; Take Test</span>
+                          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
 
                 {/* Previous / Next Unlocked Module Navigation */}
@@ -737,7 +1061,11 @@ export const ModulePlayerPage: React.FC<ModulePlayerPageProps> = ({
                   ) : adjacent.nextIsLocked ? (
                     <div className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#11131a] border border-[#20232e] text-xs text-neutral-500">
                       <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Pass this module&apos;s test to unlock the next module</span>
+                      <span>
+                        {isPythonCourse
+                          ? 'Mark this module as done to unlock the next module'
+                          : "Pass this module's test to unlock the next module"}
+                      </span>
                     </div>
                   ) : null}
                 </nav>

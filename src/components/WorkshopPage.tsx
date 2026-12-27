@@ -164,8 +164,8 @@ export const WorkshopPage: React.FC<WorkshopPageProps> = ({ onNavigate }) => {
 
                 <p className="text-sm text-neutral-400 leading-relaxed">
                   Master Python across 8 structured modules — from basics, strings, lists, tuples, dictionaries, and
-                  loops to functions, recursion, file I/O, and OOPs — with attached Xenosis PDF notes and a separate
-                  28-exercise Practice Lab.
+                  loops to functions, recursion, file I/O, and OOPs — with attached Xenosis PDF notes, inline practice
+                  exercises inside each module, and a downloadable certificate.
                 </p>
 
                 <ul className="space-y-2 pt-1 text-xs sm:text-sm text-neutral-300">
@@ -175,11 +175,11 @@ export const WorkshopPage: React.FC<WorkshopPageProps> = ({ onNavigate }) => {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#ea1d24] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Dedicated Practice Lab with 28 hints, solutions, and outputs</span>
+                    <span>28 inline practice exercises with hints, solutions, and outputs</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#ea1d24] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Covers Python Basics, Data Structures, Functions, File I/O & OOPs</span>
+                    <span>Downloadable Xenosis certificate PDF after completing all 8 modules</span>
                   </li>
                 </ul>
               </div>

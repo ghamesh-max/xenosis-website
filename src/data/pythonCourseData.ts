@@ -1654,21 +1654,26 @@ export const PYTHON_FAQS: PythonFaqItem[] = [
   {
     question: 'Is this Python Certification Course really free?',
     answer:
-      'Yes. All 8 modules, the Xenosis-branded PDF lecture notes, and the separate practice problems lab are 100% free with no hidden fees.',
+      'Yes. All 8 modules, the Xenosis-branded PDF lecture notes, the inline practice exercises, and the downloadable certificate PDF are 100% free with no hidden fees.',
   },
   {
     question: 'Why are practice problems separated from the PDF notes?',
     answer:
-      'To keep each lecture note PDF focused as a clean, printable concept reference guide. Every practice problem from the lectures lives in the dedicated Practice Problems Lab inside this course, complete with hints, solutions, and outputs.',
+      'To keep each lecture note PDF focused as a clean, printable concept reference guide. Each module’s practice exercises appear directly below its notes inside the course once you finish reading them, complete with hints, solutions, and expected outputs.',
   },
   {
-    question: 'Do I need any prior coding experience?',
+    question: 'How do I complete a module and unlock the next one?',
     answer:
-      'No. Module 1 starts from what programming is and builds step by step through strings, collections, loops, functions, file handling, and Object-Oriented Programming.',
+      'Each module follows a 3-step flow: review the notes or PDF (Step 1), solve and mark that module’s inline practice exercises as solved (Step 2), then click Complete Module (Step 3) to unlock the next module in sequence.',
   },
   {
-    question: 'Can I download all 8 Xenosis Python PDF notes?',
+    question: 'Do I get a certificate after completing all 8 modules?',
     answer:
-      'Yes. Open any module inside the 8 Modules tab to preview the formatted Xenosis PDF directly or download it to study offline.',
+      'Yes. As soon as you complete all 8 modules, the View & Download Certificate button unlocks so you can download your personalized Xenosis Python Certification Course PDF certificate.',
+  },
+  {
+    question: 'Do I need to sign in and enroll first?',
+    answer:
+      'Yes. Sign in with your Google account and complete the free enrollment form to unlock Module 1. All remaining modules unlock sequentially as you finish each previous module.',
   },
 ];

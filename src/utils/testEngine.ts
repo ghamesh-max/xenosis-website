@@ -133,11 +133,14 @@ export function buildLinkedInAddCertificationUrl(params: {
 /**
  * Sanitizes a learner name for use inside the PDF file name.
  */
-export function buildCertificatePdfFileName(fullName: string): string {
+export function buildCertificatePdfFileName(
+  fullName: string,
+  prefix: string = 'Xenosis-AI-Certificate'
+): string {
   const cleaned = fullName
     .trim()
     .replace(/[^a-zA-Z0-9\s_-]+/g, '')
     .replace(/\s+/g, '-');
   const safeName = cleaned || 'Learner';
-  return `Xenosis-AI-Certificate-${safeName}.pdf`;
+  return `${prefix}-${safeName}.pdf`;
 }

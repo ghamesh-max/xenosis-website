@@ -23,6 +23,7 @@ import {
 import { db, OperationType, buildFirestoreErrorInfo } from '../lib/firebase';
 import { findUserCourseEnrollment } from '../lib/enrollmentQuery';
 import { isCourseAdminEmail, seedFreeAiCertificationCourse } from '../lib/seedCertificationCourse';
+import { seedFreePythonCertificationCourse } from '../lib/seedPythonCourse';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ROUTE_PATHS } from '../utils/router';
@@ -47,6 +48,10 @@ import {
   DEFAULT_CERTIFICATION_COURSE,
   FREE_AI_CERT_COURSE_ID,
 } from '../data/certificationData';
+import {
+  FREE_PYTHON_CERT_COURSE_ID,
+  PYTHON_COURSE_META,
+} from '../data/pythonCourseData';
 
 interface EnrollPageProps {
   courseId: string;
@@ -148,41 +153,65 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
     try {
       let courseSnap = await getDoc(doc(db, 'courses', courseId));
 
-      if (!courseSnap.exists() && courseId === FREE_AI_CERT_COURSE_ID && isCourseAdminEmail(user.email)) {
-        const seedResult = await seedFreeAiCertificationCourse();
-        if (seedResult.createdCourse || seedResult.createdModules) {
-          showToast({
-            type: 'success',
-            title: 'Course initialized in Firestore',
-            message: 'Created free-ai-certification and 3 starter modules in your database.',
-          });
-        }
-        if (seedResult.seeded) {
-          courseSnap = await getDoc(doc(db, 'courses', courseId));
+      if (!courseSnap.exists() && isCourseAdminEmail(user.email)) {
+        if (courseId === FREE_AI_CERT_COURSE_ID) {
+          const seedResult = await seedFreeAiCertificationCourse();
+          if (seedResult.createdCourse || seedResult.createdModules) {
+            showToast({
+              type: 'success',
+              title: 'Course initialized in Firestore',
+              message: 'Created free-ai-certification and 3 starter modules in your database.',
+            });
+          }
+          if (seedResult.seeded) {
+            courseSnap = await getDoc(doc(db, 'courses', courseId));
+          }
+        } else if (courseId === FREE_PYTHON_CERT_COURSE_ID) {
+          const seedResult = await seedFreePythonCertificationCourse();
+          if (seedResult.createdCourse || seedResult.createdModules) {
+            showToast({
+              type: 'success',
+              title: 'Python course initialized in Firestore',
+              message: 'Created free-python-certification and all 8 modules in your database.',
+            });
+          }
+          if (seedResult.seeded) {
+            courseSnap = await getDoc(doc(db, 'courses', courseId));
+          }
         }
       }
 
       let parsedCourse: CourseSummary;
 
       if (!courseSnap.exists()) {
-        if (courseId !== FREE_AI_CERT_COURSE_ID) {
+        if (courseId === FREE_AI_CERT_COURSE_ID) {
+          parsedCourse = {
+            id: FREE_AI_CERT_COURSE_ID,
+            title: DEFAULT_CERTIFICATION_COURSE.title,
+            description: DEFAULT_CERTIFICATION_COURSE.subtitle,
+            price: DEFAULT_CERTIFICATION_COURSE.price,
+            offerPrice: DEFAULT_CERTIFICATION_COURSE.offerPrice,
+            offerEndsAt: null,
+            totalModules: DEFAULT_CERTIFICATION_COURSE.totalModules,
+            estimatedHours: DEFAULT_CERTIFICATION_COURSE.estimatedHours,
+          };
+        } else if (courseId === FREE_PYTHON_CERT_COURSE_ID) {
+          parsedCourse = {
+            id: FREE_PYTHON_CERT_COURSE_ID,
+            title: PYTHON_COURSE_META.title,
+            description: PYTHON_COURSE_META.subtitle,
+            price: PYTHON_COURSE_META.price,
+            offerPrice: PYTHON_COURSE_META.offerPrice,
+            offerEndsAt: null,
+            totalModules: PYTHON_COURSE_META.totalModules,
+            estimatedHours: 6,
+          };
+        } else {
           setCourse(null);
           setNotFoundReason('missing');
           setLoadState('not_found');
           return;
         }
-        // Built-in catalog fallback for the flagship course until courses/free-ai-certification
-        // is created in Firestore; live Firestore data automatically overrides this once created.
-        parsedCourse = {
-          id: FREE_AI_CERT_COURSE_ID,
-          title: DEFAULT_CERTIFICATION_COURSE.title,
-          description: DEFAULT_CERTIFICATION_COURSE.subtitle,
-          price: DEFAULT_CERTIFICATION_COURSE.price,
-          offerPrice: DEFAULT_CERTIFICATION_COURSE.offerPrice,
-          offerEndsAt: null,
-          totalModules: DEFAULT_CERTIFICATION_COURSE.totalModules,
-          estimatedHours: DEFAULT_CERTIFICATION_COURSE.estimatedHours,
-        };
       } else {
         const data = courseSnap.data();
         if (!isCoursePublished(data)) {
@@ -192,13 +221,21 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
           return;
         }
 
+        const isPythonCourse = courseId === FREE_PYTHON_CERT_COURSE_ID;
         parsedCourse = {
           id: courseSnap.id,
-          title: typeof data.title === 'string' && data.title.trim() ? data.title.trim() : 'Free AI Certification',
+          title:
+            typeof data.title === 'string' && data.title.trim()
+              ? data.title.trim()
+              : isPythonCourse
+                ? PYTHON_COURSE_META.title
+                : 'Free AI Certification',
           description:
             typeof data.description === 'string' && data.description.trim()
               ? data.description.trim()
-              : 'Self-paced AI certification course by Xenosis IT Solutions.',
+              : isPythonCourse
+                ? PYTHON_COURSE_META.subtitle
+                : 'Self-paced AI certification course by Xenosis IT Solutions.',
           price: typeof data.price === 'number' && data.price >= 0 ? data.price : 999,
           offerPrice: typeof data.offerPrice === 'number' && data.offerPrice >= 0 ? data.offerPrice : 0,
           offerEndsAt: parseFirestoreTimestamp(data.offerEndsAt),
@@ -472,10 +509,20 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE)}
+                onClick={() =>
+                  onNavigate(
+                    courseId === FREE_PYTHON_CERT_COURSE_ID
+                      ? ROUTE_PATHS.FREE_PYTHON_CERTIFICATE
+                      : ROUTE_PATHS.FREE_AI_CERTIFICATE
+                  )
+                }
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] rounded-lg transition-colors cursor-pointer"
               >
-                <span>View Free AI Certificate</span>
+                <span>
+                  {courseId === FREE_PYTHON_CERT_COURSE_ID
+                    ? 'View Python Course'
+                    : 'View Free AI Certificate'}
+                </span>
               </button>
               <button
                 type="button"
@@ -519,7 +566,13 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE)}
+                onClick={() =>
+                  onNavigate(
+                    courseId === FREE_PYTHON_CERT_COURSE_ID
+                      ? ROUTE_PATHS.FREE_PYTHON_CERTIFICATE
+                      : ROUTE_PATHS.FREE_AI_CERTIFICATE
+                  )
+                }
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-neutral-200 hover:text-white bg-[#191b22] hover:bg-[#232630] border border-[#2b2f3d] rounded-lg transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -533,6 +586,10 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
   }
 
   const inspirationCount = formValues.inspiration.length;
+  const isPythonCourse = courseId === FREE_PYTHON_CERT_COURSE_ID;
+  const courseOverviewPath = isPythonCourse
+    ? ROUTE_PATHS.FREE_PYTHON_CERTIFICATE
+    : ROUTE_PATHS.FREE_AI_CERTIFICATE;
 
   return (
     <section className="min-h-[78vh] bg-[#0e0f13] pt-24 sm:pt-28 pb-20 border-b border-[#1f222b]">
@@ -540,10 +597,10 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
         {/* Back Breadcrumb */}
         <div>
           <a
-            href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
+            href={courseOverviewPath}
             onClick={(e) => {
               e.preventDefault();
-              onNavigate(ROUTE_PATHS.FREE_AI_CERTIFICATE);
+              onNavigate(courseOverviewPath);
             }}
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-neutral-400 hover:text-white transition-colors"
           >
@@ -623,7 +680,11 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Award className="w-4 h-4 text-[#ea1d24] shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>Verified Xenosis IT Solutions PDF certificate with QR</span>
+                  <span>
+                    {isPythonCourse
+                      ? '8 Xenosis PDF notes & 28 practice exercises'
+                      : 'Verified Xenosis IT Solutions PDF certificate with QR'}
+                  </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <ShieldCheck className="w-4 h-4 text-[#ea1d24] shrink-0 mt-0.5" aria-hidden="true" />
@@ -808,7 +869,11 @@ export const EnrollPage: React.FC<EnrollPageProps> = ({ courseId, onNavigate }) 
                     disabled={submitting || offerEnded}
                     value={formValues.inspiration}
                     onChange={(e) => updateField('inspiration', e.target.value.slice(0, INSPIRATION_MAX_LENGTH))}
-                    placeholder="Share your learning goal or what excites you about AI..."
+                    placeholder={
+                      isPythonCourse
+                        ? 'Share your learning goal or what excites you about Python...'
+                        : 'Share your learning goal or what excites you about AI...'
+                    }
                     aria-invalid={Boolean(fieldErrors.inspiration)}
                     aria-describedby={fieldErrors.inspiration ? 'enroll-inspiration-error' : undefined}
                     className={`w-full px-3.5 py-2.5 rounded-lg bg-[#0e0f13] border text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 transition-colors resize-y disabled:opacity-60 disabled:cursor-not-allowed ${

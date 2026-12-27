@@ -11,6 +11,10 @@ export interface CertificateRenderData {
   issuedAt: string;
   averageScore?: number | null;
   grade?: string | null;
+  subline?: string;
+  badgeLabel?: string;
+  qrCaption?: string;
+  isClientIssued?: boolean;
 }
 
 async function loadLogoAsDataUrl(src: string): Promise<string | null> {
@@ -127,7 +131,7 @@ export async function downloadCertificatePdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
   doc.setTextColor(52, 211, 153); // emerald-400
-  doc.text('VERIFIED CREDENTIAL', W - 52, headerY + 5.5, { align: 'center' });
+  doc.text(cert.badgeLabel || 'VERIFIED CREDENTIAL', W - 52, headerY + 5.5, { align: 'center' });
   doc.setFont('courier', 'bold');
   doc.setFontSize(8);
   doc.setTextColor(229, 231, 235);
@@ -180,9 +184,10 @@ export async function downloadCertificatePdf(
   doc.setFontSize(10);
   doc.setTextColor(156, 163, 175);
   const subline =
-    typeof cert.averageScore === 'number'
+    cert.subline ||
+    (typeof cert.averageScore === 'number'
       ? `Having completed all self-paced learning modules and passed all assessments with an average score of ${cert.averageScore}%${cert.grade ? ` (${cert.grade})` : ''}.`
-      : 'Having completed all self-paced learning modules and passed all required assessments.';
+      : 'Having completed all self-paced learning modules and passed all required assessments.');
   doc.text(subline, centerX, 130, { align: 'center', maxWidth: 210 });
 
   // Bottom Metadata, Signatory & QR Block
@@ -253,9 +258,14 @@ export async function downloadCertificatePdf(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(156, 163, 175);
-  doc.text('Scan to verify', qrX + qrSize / 2, qrY + qrSize + 5.5, { align: 'center' });
+  doc.text(cert.qrCaption || 'Scan to verify', qrX + qrSize / 2, qrY + qrSize + 5.5, {
+    align: 'center',
+  });
 
-  const fileName = buildCertificatePdfFileName(displayName);
+  const filePrefix = cert.courseId === 'free-python-certification'
+    ? 'Xenosis-Python-Certificate'
+    : 'Xenosis-AI-Certificate';
+  const fileName = buildCertificatePdfFileName(displayName, filePrefix);
   doc.save(fileName);
   return fileName;
 }
