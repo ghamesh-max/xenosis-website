@@ -4,8 +4,15 @@ import { faqData } from '../data/faqData';
 import { CERTIFICATION_FAQS } from '../data/certificationData';
 import { PYTHON_COURSE_META, PYTHON_FAQS } from '../data/pythonCourseData';
 
-export const SITE_ORIGIN = 'https://xenosis.in';
+export const SITE_ORIGIN = 'https://www.xenosis.in';
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/aistudio/LinkedIn_Banner_Xenosis_10095730.png`;
+export const DEFAULT_OG_IMAGE_ALT = 'Xenosis IT Solutions – AI Software, Web & App Development';
+
+export const VERIFIED_SOCIAL_PROFILES = [
+  'https://www.linkedin.com/company/xenosis-it-solutions/',
+  'https://www.instagram.com/xenosis_itsolutions/',
+  'https://www.youtube.com/@XenosisITSolutions',
+];
 
 export interface PageSEOConfig {
   title: string;
@@ -22,9 +29,9 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
   if (route.page === 'home') {
     const url = `${SITE_ORIGIN}/`;
     return {
-      title: 'Xenosis IT Solutions – AI Software, Web & Mobile App Development',
+      title: 'Xenosis | AI Software, Web & App Development',
       description:
-        'Xenosis IT Solutions helps companies build AI-powered software, web apps, mobile apps, and autonomous agents from first idea to live deployment in India.',
+        'Xenosis builds AI-powered software, custom websites, mobile apps, and intelligent AI agents. Turn your ideas into scalable digital solutions.',
       canonicalUrl: url,
       noindex: false,
       jsonLd: {
@@ -39,18 +46,40 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
             image: DEFAULT_OG_IMAGE,
             slogan: 'Engineering Excellence, Every Solution, Every Time.',
             description:
-              'Xenosis IT Solutions is an established software engineering and IT solutions firm in India specializing in AI web applications, mobile apps, AEO & SEO, and agentic workflows.',
+              'Xenosis IT Solutions builds AI-powered software, custom web applications, mobile apps, and intelligent AI agents from first idea to live launch.',
             email: 'info@xenosis.in',
             address: {
               '@type': 'PostalAddress',
               addressCountry: 'IN',
             },
+            sameAs: VERIFIED_SOCIAL_PROFILES,
+            knowsAbout: [
+              'AI Software Development',
+              'Custom Web Development',
+              'Mobile App Development (Android & iOS)',
+              'AI Agents and Automation',
+              'Search Engine Optimization (SEO)',
+              'Answer Engine Optimization (AEO)',
+              'Development to Deployment',
+            ],
+          },
+          {
+            '@type': 'WebSite',
+            '@id': `${SITE_ORIGIN}/#website`,
+            url,
+            name: 'Xenosis IT Solutions',
+            description:
+              'Xenosis builds AI-powered software, custom websites, mobile apps, and intelligent AI agents. Turn your ideas into scalable digital solutions.',
+            publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+            inLanguage: 'en',
           },
           {
             '@type': 'ProfessionalService',
             '@id': `${SITE_ORIGIN}/#service`,
             name: 'Xenosis IT Solutions',
             url,
+            image: DEFAULT_OG_IMAGE,
+            email: 'info@xenosis.in',
             parentOrganization: { '@id': `${SITE_ORIGIN}/#organization` },
             areaServed: 'Worldwide',
             hasOfferCatalog: {
@@ -73,7 +102,7 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
                     name: 'Career Guidance, Workshops, Training & Certifications',
                     description:
                       'Hands-on engineering workshops, live project mentorship, and verified certificates for students and early-career developers.',
-                    url: `${SITE_ORIGIN}/#training`,
+                    url: `${SITE_ORIGIN}${ROUTE_PATHS.WORKSHOP}`,
                   },
                 },
               ],
@@ -165,9 +194,9 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
   if (route.page === 'workshop') {
     const url = `${SITE_ORIGIN}${ROUTE_PATHS.WORKSHOP}`;
     return {
-      title: 'Free Workshops & Certification Courses – Python & AI | Xenosis IT Solutions',
+      title: 'Free Python Workshop & Certifications | Xenosis',
       description:
-        'Explore free hands-on certification courses from Xenosis IT Solutions, including AI Certification and Python Certification tracks with verified completion certificates.',
+        'Join our free self-paced Python Certification Course across 8 modules with PDF notes and inline practice exercises. AI Certification track coming soon.',
       canonicalUrl: url,
       noindex: false,
       jsonLd: {
@@ -240,9 +269,9 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
   if (route.page === 'free-ai-certificate') {
     const url = `${SITE_ORIGIN}${ROUTE_PATHS.FREE_AI_CERTIFICATE}`;
     return {
-      title: 'Free AI Certificate – AI for All: From Basics to GenAI Practice (₹999 Free) | Xenosis IT Solutions',
+      title: 'Free AI Certification Course | Xenosis',
       description:
-        'Enroll free during our limited-time offer (regularly ₹999). Complete our self-paced beginner AI course (3 hours 19 minutes) covering AI fundamentals, Generative AI, AI agents, physical AI, AI factories, and GPU computing to earn a verified Xenosis PDF certificate.',
+        'Self-paced beginner AI course covering AI fundamentals, Generative AI, AI agents, and GPU computing with a downloadable completion certificate.',
       canonicalUrl: url,
       noindex: false,
       jsonLd: {
@@ -310,9 +339,9 @@ export function buildPageSEO(route: RouteMatch): PageSEOConfig {
   if (route.page === 'free-python-certificate') {
     const url = `${SITE_ORIGIN}${ROUTE_PATHS.FREE_PYTHON_CERTIFICATE}`;
     return {
-      title: 'Free Python Certification Course: Beginner to OOPs | Xenosis IT Solutions',
+      title: 'Free Python Certification Course | Xenosis',
       description:
-        'Master Python across 8 modules from Beginner to OOPs with 8 Xenosis-branded downloadable PDF notes and 28 separate interactive practice exercises — 100% free.',
+        'Master Python across 8 modules from Beginner to OOPs with downloadable Xenosis PDF notes, 28 inline practice exercises, and a completion certificate.',
       canonicalUrl: url,
       noindex: false,
       jsonLd: {
@@ -570,6 +599,7 @@ export function applyDocumentSEO(route: RouteMatch): void {
   setMetaByProp('og:url', seo.canonicalUrl);
   setMetaByProp('og:type', 'website');
   setMetaByProp('og:image', DEFAULT_OG_IMAGE);
+  setMetaByProp('og:image:alt', DEFAULT_OG_IMAGE_ALT);
   setMetaByName('twitter:card', 'summary_large_image');
   setMetaByName('twitter:title', seo.title);
   setMetaByName('twitter:description', seo.description);

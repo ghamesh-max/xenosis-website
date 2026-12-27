@@ -1,4 +1,17 @@
 {
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "xenosis.in"
+        }
+      ],
+      "destination": "https://www.xenosis.in/$1",
+      "statusCode": 301
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/|assets/|robots\\.txt|sitemap\\.xml|llms\\.txt).*)",

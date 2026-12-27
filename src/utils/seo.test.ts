@@ -3,13 +3,17 @@ import assert from 'node:assert/strict';
 import { buildPageSEO } from './seo';
 import { matchRoute, ROUTE_PATHS } from './router';
 
-test('home page SEO includes Organization, ProfessionalService, and FAQPage without noindex', () => {
+test('home page SEO includes Organization, WebSite, ProfessionalService, and FAQPage without noindex', () => {
   const seo = buildPageSEO(matchRoute('/'));
   assert.equal(seo.noindex, false);
-  assert.equal(seo.canonicalUrl, 'https://xenosis.in/');
+  assert.equal(seo.canonicalUrl, 'https://www.xenosis.in/');
+  assert.equal(seo.title, 'Xenosis | AI Software, Web & App Development');
+  assert.ok(seo.title.length <= 60);
+  assert.ok(seo.description.length >= 120 && seo.description.length <= 160);
   const graph = (seo.jsonLd['@graph'] as Array<Record<string, unknown>>) || [];
   const types = graph.map((node) => node['@type']);
   assert.ok(types.includes('Organization'));
+  assert.ok(types.includes('WebSite'));
   assert.ok(types.includes('ProfessionalService'));
   assert.ok(types.includes('FAQPage'));
 });
@@ -26,8 +30,9 @@ test('each service page SEO includes Service, FAQPage, and BreadcrumbList schema
   for (const path of serviceRoutes) {
     const seo = buildPageSEO(matchRoute(path));
     assert.equal(seo.noindex, false);
-    assert.equal(seo.canonicalUrl, `https://xenosis.in${path}`);
-    assert.ok(seo.title.includes('Xenosis IT Solutions'));
+    assert.equal(seo.canonicalUrl, `https://www.xenosis.in${path}`);
+    assert.ok(seo.title.includes('Xenosis'));
+    assert.ok(seo.title.length <= 60);
     const graph = (seo.jsonLd['@graph'] as Array<Record<string, unknown>>) || [];
     const types = graph.map((node) => node['@type']);
     assert.ok(types.includes('Service'), `${path} missing Service schema`);
@@ -39,7 +44,7 @@ test('each service page SEO includes Service, FAQPage, and BreadcrumbList schema
 test('terms page SEO includes BreadcrumbList and is indexable', () => {
   const seo = buildPageSEO(matchRoute(ROUTE_PATHS.TERMS));
   assert.equal(seo.noindex, false);
-  assert.equal(seo.canonicalUrl, 'https://xenosis.in/terms-and-conditions');
+  assert.equal(seo.canonicalUrl, 'https://www.xenosis.in/terms-and-conditions');
   const graph = (seo.jsonLd['@graph'] as Array<Record<string, unknown>>) || [];
   const types = graph.map((node) => node['@type']);
   assert.ok(types.includes('BreadcrumbList'));
@@ -48,8 +53,9 @@ test('terms page SEO includes BreadcrumbList and is indexable', () => {
 test('free AI certificate page SEO includes Course, FAQPage, and BreadcrumbList and is indexable', () => {
   const seo = buildPageSEO(matchRoute(ROUTE_PATHS.FREE_AI_CERTIFICATE));
   assert.equal(seo.noindex, false);
-  assert.equal(seo.canonicalUrl, 'https://xenosis.in/free-ai-certificate');
-  assert.ok(seo.title.includes('AI for All'));
+  assert.equal(seo.canonicalUrl, 'https://www.xenosis.in/free-ai-certificate');
+  assert.ok(seo.title.includes('Xenosis'));
+  assert.ok(seo.title.length <= 60);
   const graph = (seo.jsonLd['@graph'] as Array<Record<string, unknown>>) || [];
   const types = graph.map((node) => node['@type']);
   assert.ok(types.includes('Course'));

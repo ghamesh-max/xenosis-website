@@ -69,8 +69,8 @@ export const Hero: React.FC<HeroProps> = ({ onStartProject }) => {
 
           {/* Subtitle */}
           <p className="text-base sm:text-lg text-white/95 leading-relaxed max-w-xl drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)]">
-            Xenosis IT Solutions helps companies build web apps, mobile apps and AI agents, from first idea to live
-            deployment.
+            Xenosis IT Solutions helps businesses build AI-powered software, custom web apps, mobile apps, and AI
+            agents — taking ideas from first concept all the way to launch.
           </p>
 
           {/* Primary Action Buttons */}

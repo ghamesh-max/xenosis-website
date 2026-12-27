@@ -96,7 +96,7 @@ export const ServiceHeroVisual: React.FC<ServiceHeroVisualProps> = ({ visualType
           </p>
           <div className="pt-1 flex items-center gap-2 text-[11px] text-neutral-400 font-mono">
             <span className="px-2 py-0.5 rounded bg-[#12141b] border border-[#262a37] text-neutral-300">
-              Source: xenosis.in
+              Source: www.xenosis.in
             </span>
             <span className="px-2 py-0.5 rounded bg-[#12141b] border border-[#262a37] text-neutral-300">
               llms.txt + JSON-LD
@@ -106,12 +106,13 @@ export const ServiceHeroVisual: React.FC<ServiceHeroVisualProps> = ({ visualType
 
         {/* Organic Search Snippet */}
         <div className="p-4 rounded-lg bg-[#111319] border border-[#232733] space-y-1">
-          <div className="text-[11px] font-mono text-neutral-400">https://xenosis.in</div>
+          <div className="text-[11px] font-mono text-neutral-400">https://www.xenosis.in</div>
           <div className="text-sm font-semibold text-white">
-            Xenosis IT Solutions – AI Software, Web &amp; Mobile App Development
+            Xenosis | AI Software, Web &amp; App Development
           </div>
           <p className="text-xs text-neutral-400">
-            Custom web applications, React Native mobile apps, Play Store &amp; App Store publishing, and technical SEO.
+            Xenosis builds AI-powered software, custom websites, mobile apps, and intelligent AI agents. Turn your ideas
+            into scalable digital solutions.
           </p>
         </div>
       </div>

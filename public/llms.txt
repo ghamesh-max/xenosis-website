@@ -6,14 +6,15 @@ Xenosis IT Solutions is an established software engineering and IT solutions fir
 
 ## Pages & Services
 
-- [Home](https://xenosis.in/): Overview of Xenosis IT Solutions, our 4-step engineering process, FAQ, and direct contact.
-- [AI Web Applications](https://xenosis.in/services/ai-web-applications): Custom web applications, customer portals, internal tools, workflow systems, SaaS products, and AI assistants grounded in your own data.
-- [AEO & SEO](https://xenosis.in/services/aeo-seo): Technical SEO audits, page structure and FAQ writing for answer engines, Schema.org markup, sitemap/robots/llms.txt setup, Core Web Vitals, and honest reporting without ranking promises.
-- [Mobile App Development](https://xenosis.in/services/mobile-app-development): Cross-platform Android and iOS apps built with React Native, backend APIs, login/payments/maps/notifications, and Google Play & Apple App Store publishing.
-- [Agentic AI Development](https://xenosis.in/services/agentic-ai-development): Custom AI agents for customer support, document processing, reporting, lead qualification, and internal knowledge—built to start small, keep human approvals, and log everything.
-- [Development to Deployment](https://xenosis.in/services/development-to-deployment): Automated CI/CD pipelines, hosting/domain/SSL setup, QA testing, Play Store and App Store submission, monitoring, backups, and ongoing maintenance.
-- [Career Guidance, Workshops, Training & Certifications](https://xenosis.in/#training): Hands-on workshops, engineer mentorship, verified certificates, and interview/portfolio guidance for students and early-career developers.
-- [Terms & Conditions](https://xenosis.in/terms-and-conditions): Plain-language service, intellectual property, confidentiality, and legal terms.
+- [Home](https://www.xenosis.in/): Overview of Xenosis IT Solutions, our 4-step engineering process, FAQ, and direct contact.
+- [AI Web Applications](https://www.xenosis.in/services/ai-web-applications): Custom web applications, customer portals, internal tools, workflow systems, SaaS products, and AI assistants grounded in your own data.
+- [AEO & SEO](https://www.xenosis.in/services/aeo-seo): Technical SEO audits, page structure and FAQ writing for answer engines, Schema.org markup, sitemap/robots/llms.txt setup, Core Web Vitals, and honest reporting without ranking promises.
+- [Mobile App Development](https://www.xenosis.in/services/mobile-app-development): Cross-platform Android and iOS apps built with React Native, backend APIs, login/payments/maps/notifications, and Google Play & Apple App Store publishing.
+- [Agentic AI Development](https://www.xenosis.in/services/agentic-ai-development): Custom AI agents for customer support, document processing, reporting, lead qualification, and internal knowledge—built to start small, keep human approvals, and log everything.
+- [Development to Deployment](https://www.xenosis.in/services/development-to-deployment): Automated CI/CD pipelines, hosting/domain/SSL setup, QA testing, Play Store and App Store submission, monitoring, backups, and ongoing maintenance.
+- [Workshop & Free Certifications](https://www.xenosis.in/workshop): Free self-paced Python Certification Course (live now with 8 modules, PDF notes, and inline practice exercises) and upcoming AI Certification Course.
+- [Free Python Certification Course](https://www.xenosis.in/free-python-certificate): Beginner-to-OOPs Python course across 8 modules with downloadable Xenosis PDF lecture notes, 28 inline practice exercises, and completion certificate.
+- [Terms & Conditions](https://www.xenosis.in/terms-and-conditions): Plain-language service, intellectual property, confidentiality, and legal terms.
 
 ## Engineering Process
 
@@ -25,4 +26,4 @@ Xenosis IT Solutions is an established software engineering and IT solutions fir
 ## Contact
 
 - **Email**: info@xenosis.in
-- **Website**: https://xenosis.in
+- **Website**: https://www.xenosis.in/

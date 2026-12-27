@@ -99,7 +99,7 @@ export const servicesData: ServicePageData[] = [
       },
     ],
     seo: {
-      title: 'AI Web Applications Development | Xenosis IT Solutions',
+      title: 'AI Web Applications Development | Xenosis',
       description:
         'We design, build and launch custom web applications with practical AI features—portals, dashboards, internal tools, and SaaS products in India.',
       serviceType: 'Custom AI Web Application Development',
@@ -172,7 +172,7 @@ export const servicesData: ServicePageData[] = [
       },
     ],
     seo: {
-      title: 'AEO & SEO Optimization Services | Xenosis IT Solutions',
+      title: 'AEO & SEO Optimization Services | Xenosis',
       description:
         'Technical SEO and Answer Engine Optimization (AEO) for Google search and AI assistants like ChatGPT, Gemini, and Perplexity. Honest reporting, no false guarantees.',
       serviceType: 'Search Engine and Answer Engine Optimization',
@@ -239,7 +239,7 @@ export const servicesData: ServicePageData[] = [
       },
     ],
     seo: {
-      title: 'Mobile App Development (Android & iOS) | Xenosis IT Solutions',
+      title: 'Mobile App Development Services | Xenosis',
       description:
         'Cross-platform Android and iOS apps built with React Native, complete with backend APIs, payments, and Google Play & App Store publishing.',
       serviceType: 'Mobile Application Development',
@@ -323,7 +323,7 @@ export const servicesData: ServicePageData[] = [
       },
     ],
     seo: {
-      title: 'Agentic AI Development Services | Xenosis IT Solutions',
+      title: 'Agentic AI Development Services | Xenosis',
       description:
         'Custom AI agents that connect to your business tools, follow clear rules, and handle repetitive work with human approval and full logging.',
       serviceType: 'Agentic AI Workflow Development',
@@ -399,7 +399,7 @@ export const servicesData: ServicePageData[] = [
       },
     ],
     seo: {
-      title: 'Development to Deployment & Launch Support | Xenosis IT Solutions',
+      title: 'Development to Deployment | Xenosis',
       description:
         'CI/CD setup, cloud hosting, QA testing, Play Store and App Store release submission, monitoring, backups, and post-launch support.',
       serviceType: 'Software Deployment and Release Engineering',

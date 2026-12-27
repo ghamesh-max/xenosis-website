@@ -17,4 +17,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://xenosis.in/sitemap.xml
+Sitemap: https://www.xenosis.in/sitemap.xml

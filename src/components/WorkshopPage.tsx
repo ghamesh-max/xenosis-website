@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Award, BookOpen, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, CheckCircle2, Clock } from 'lucide-react';
 import workshopHeroBg from '../assets/images/workshop_hero_bg_1798127372128.jpg';
 import { ROUTE_PATHS } from '../utils/router';
 
@@ -35,9 +35,9 @@ export const WorkshopPage: React.FC<WorkshopPageProps> = ({ onNavigate }) => {
   const steps = [
     {
       num: '01',
-      title: 'Choose a Free Certification',
+      title: 'Enroll in the Free Course',
       description:
-        'Select either the Python Certification Course or the AI Certification Course — both are completely free.',
+        'Start with the Python Certification Course — completely free. Our AI Certification track will open soon.',
     },
     {
       num: '02',
@@ -87,8 +87,9 @@ export const WorkshopPage: React.FC<WorkshopPageProps> = ({ onNavigate }) => {
             </h1>
 
             <p className="text-base sm:text-lg text-neutral-300 leading-relaxed max-w-2xl">
-              Build foundational skills in Python programming and Artificial Intelligence through self-paced courses
-              from Xenosis IT Solutions — free enrollment, hands-on concepts, and a verified completion certificate.
+              Build foundational skills in Python programming with our free self-paced certification course from
+              Xenosis IT Solutions — hands-on concepts, downloadable notes, and a completion certificate. Our AI
+              Certification track is coming soon.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -97,7 +98,7 @@ export const WorkshopPage: React.FC<WorkshopPageProps> = ({ onNavigate }) => {
                 onClick={handleScrollToCourses}
                 className="px-6 py-3.5 text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] rounded-lg transition-colors inline-flex items-center gap-2 subtle-lift shadow-sm cursor-pointer whitespace-nowrap shrink-0"
               >
-                <span>Explore Free Courses</span>
+                <span>Explore Free Course</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 
@@ -112,11 +113,11 @@ export const WorkshopPage: React.FC<WorkshopPageProps> = ({ onNavigate }) => {
             </div>
 
             <div className="pt-6 border-t border-[#232733]/80 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-neutral-400 tabular-nums">
-              <span className="text-neutral-200 font-medium">2 Free Courses</span>
+              <span className="text-neutral-200 font-medium">1 Live Free Course</span>
+              <span aria-hidden="true">·</span>
+              <span>AI Course Coming Soon</span>
               <span aria-hidden="true">·</span>
               <span>Self-Paced Online</span>
-              <span aria-hidden="true">·</span>
-              <span>Verified PDF Certificate</span>
             </div>
           </div>
         </div>
@@ -133,8 +134,7 @@ export const WorkshopPage: React.FC<WorkshopPageProps> = ({ onNavigate }) => {
               Start learning for free.
             </h2>
             <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-              Both certification courses listed below are offered at zero cost for students, beginners, and early-career
-              developers.
+              Enroll in our free Python Certification Course today. The AI Certification Course is coming soon.
             </p>
           </div>
 
@@ -202,65 +202,69 @@ export const WorkshopPage: React.FC<WorkshopPageProps> = ({ onNavigate }) => {
               </div>
             </article>
 
-            {/* Course 2: AI Certification Course */}
-            <article className="bg-[#14161e] border border-[#232733] hover:border-[#383d4f] rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 transition-colors subtle-lift">
+            {/* Course 2: AI Certification Course (Coming Soon) */}
+            <article className="bg-[#11131a] border border-dashed border-[#2b3040] rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 opacity-85">
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-400 tabular-nums pt-1">
                     <span>Beginner</span>
                     <span aria-hidden="true">·</span>
-                    <span>3h 19m</span>
+                    <span>Self-Paced</span>
                     <span aria-hidden="true">·</span>
-                    <span>Verified Certificate</span>
+                    <span>Free Track</span>
                   </div>
-                  <AnimatedFreeBadge />
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold uppercase tracking-wider text-amber-300 bg-amber-500/15 border border-amber-500/35 shrink-0 whitespace-nowrap"
+                    aria-label="Coming soon"
+                  >
+                    <Clock className="w-3 h-3" aria-hidden="true" />
+                    <span>Coming Soon</span>
+                  </span>
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                  <h3 className="text-xl sm:text-2xl font-bold text-neutral-200 tracking-tight">
                     AI Certification Course
                   </h3>
-                  <p className="text-sm font-medium text-neutral-300">
+                  <p className="text-sm font-medium text-neutral-400">
                     AI for All: From Basics to GenAI Practice
                   </p>
                 </div>
 
                 <p className="text-sm text-neutral-400 leading-relaxed">
-                  A self-paced introduction covering AI fundamentals, Generative AI applications, agentic workflows,
-                  physical AI, AI factories, and GPU computing — finishing with a verified Xenosis PDF certificate.
+                  Our self-paced Artificial Intelligence certification covering AI fundamentals, Generative AI, agentic
+                  workflows, and practical use cases is currently being prepared and will launch soon.
                 </p>
 
-                <ul className="space-y-2 pt-1 text-xs sm:text-sm text-neutral-300">
+                <ul className="space-y-2 pt-1 text-xs sm:text-sm text-neutral-400">
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#ea1d24] shrink-0 mt-0.5" aria-hidden="true" />
+                    <CheckCircle2 className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>AI foundations, machine learning, and Generative AI</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#ea1d24] shrink-0 mt-0.5" aria-hidden="true" />
+                    <CheckCircle2 className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>AI agents, GPU computing, and real-world industry use cases</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#ea1d24] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Instant PDF certificate with public verification link</span>
+                    <CheckCircle2 className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>Free enrollment upon release</span>
                   </li>
                 </ul>
               </div>
 
-              <div className="pt-5 border-t border-[#232733] flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-baseline gap-2.5 tabular-nums">
-                  <span className="text-2xl font-bold text-white">₹0</span>
-                  <span className="text-sm text-neutral-500 line-through">₹999</span>
-                  <span className="text-xs font-medium text-emerald-400">Free Enrollment</span>
+              <div className="pt-5 border-t border-[#20232e] flex flex-wrap items-center justify-between gap-4">
+                <div className="text-sm font-medium text-neutral-400">
+                  AI course launching soon
                 </div>
 
-                <a
-                  href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
-                  onClick={(e) => handleLinkClick(e, ROUTE_PATHS.FREE_AI_CERTIFICATE)}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#ea1d24] hover:bg-[#d0151c] active:bg-[#b31016] rounded-lg transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                <button
+                  type="button"
+                  disabled
+                  className="px-5 py-2.5 text-sm font-semibold text-neutral-400 bg-[#1a1d27] border border-[#2b3040] rounded-lg inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-not-allowed"
                 >
-                  <span>Start Free AI Course</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </a>
+                  <Clock className="w-4 h-4" aria-hidden="true" />
+                  <span>Coming Soon</span>
+                </button>
               </div>
             </article>
           </div>

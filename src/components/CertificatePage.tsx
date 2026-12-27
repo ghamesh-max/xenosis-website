@@ -100,7 +100,7 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
       }
 
       const eData = enrollmentSnap.data();
-      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://xenosis.in';
+      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.xenosis.in';
 
       if (isPythonCourse) {
         const readModules = normalizeStringIdList(eData.readModules);
@@ -252,7 +252,7 @@ export const CertificatePage: React.FC<CertificatePageProps> = ({ courseId, onNa
     return () => window.removeEventListener('resize', updateScale);
   }, [status]);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://xenosis.in';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.xenosis.in';
   const verifyPath = cert
     ? cert.isClientIssued
       ? ROUTE_PATHS.FREE_PYTHON_CERTIFICATE

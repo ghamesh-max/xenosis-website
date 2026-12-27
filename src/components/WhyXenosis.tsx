@@ -62,6 +62,78 @@ export const WhyXenosis: React.FC = () => {
             </div>
           ))}
         </div>
+
+        <div className="mt-10 pt-8 border-t border-[#1f222b] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-7 space-y-2">
+            <h3 className="text-base font-bold text-white">Who We Help</h3>
+            <p className="text-sm text-neutral-300 leading-relaxed">
+              We partner with startups validating a first product, growing businesses replacing manual workflows with
+              custom AI-powered software, and teams looking to take web or mobile apps from concept all the way to
+              launch without building a large in-house engineering department from scratch.
+            </p>
+          </div>
+
+          <div className="lg:col-span-5 space-y-2">
+            <h3 className="text-base font-bold text-white">Built on Open Standards</h3>
+            <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+              We engineer applications using established ecosystems including{' '}
+              <a
+                href="https://react.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-neutral-200 underline decoration-[#383d4f] hover:text-white hover:decoration-[#ea1d24] transition-colors"
+              >
+                React
+              </a>
+              ,{' '}
+              <a
+                href="https://www.typescriptlang.org/docs/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-neutral-200 underline decoration-[#383d4f] hover:text-white hover:decoration-[#ea1d24] transition-colors"
+              >
+                TypeScript
+              </a>
+              ,{' '}
+              <a
+                href="https://docs.python.org/3/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-neutral-200 underline decoration-[#383d4f] hover:text-white hover:decoration-[#ea1d24] transition-colors"
+              >
+                Python
+              </a>
+              ,{' '}
+              <a
+                href="https://developer.android.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-neutral-200 underline decoration-[#383d4f] hover:text-white hover:decoration-[#ea1d24] transition-colors"
+              >
+                Android
+              </a>
+              ,{' '}
+              <a
+                href="https://developer.apple.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-neutral-200 underline decoration-[#383d4f] hover:text-white hover:decoration-[#ea1d24] transition-colors"
+              >
+                Apple Developer
+              </a>
+              , and{' '}
+              <a
+                href="https://schema.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-neutral-200 underline decoration-[#383d4f] hover:text-white hover:decoration-[#ea1d24] transition-colors"
+              >
+                Schema.org
+              </a>
+              .
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

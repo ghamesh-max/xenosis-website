@@ -1,44 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://xenosis.in/</loc>
-    <lastmod>2026-11-15</lastmod>
-    <changefreq>monthly</changefreq>
+    <loc>https://www.xenosis.in/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://xenosis.in/services/ai-web-applications</loc>
-    <lastmod>2026-11-15</lastmod>
+    <loc>https://www.xenosis.in/services/ai-web-applications</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://xenosis.in/services/aeo-seo</loc>
-    <lastmod>2026-11-15</lastmod>
+    <loc>https://www.xenosis.in/services/aeo-seo</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://xenosis.in/services/mobile-app-development</loc>
-    <lastmod>2026-11-15</lastmod>
+    <loc>https://www.xenosis.in/services/mobile-app-development</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://xenosis.in/services/agentic-ai-development</loc>
-    <lastmod>2026-11-15</lastmod>
+    <loc>https://www.xenosis.in/services/agentic-ai-development</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://xenosis.in/services/development-to-deployment</loc>
-    <lastmod>2026-11-15</lastmod>
+    <loc>https://www.xenosis.in/services/development-to-deployment</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://xenosis.in/terms-and-conditions</loc>
-    <lastmod>2026-11-15</lastmod>
+    <loc>https://www.xenosis.in/workshop</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.xenosis.in/free-python-certificate</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.xenosis.in/terms-and-conditions</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
