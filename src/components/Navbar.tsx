@@ -1,32 +1,8 @@
-import React, { useState, useEffect, useRef, useId } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X, ChevronDown, BookOpen, LogOut } from 'lucide-react';
 import { servicesData } from '../data/servicesData';
 import { ROUTE_PATHS, isNavItemActive } from '../utils/router';
 import { useAuth } from '../context/AuthContext';
-
-const AiReadySparkleIcon: React.FC = () => {
-  const gradientId = useId();
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="w-[18px] h-[18px] shrink-0"
-      fill="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={gradientId} x1="2" y1="12" x2="22" y2="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#EF6292" />
-          <stop offset="50%" stopColor="#A154AF" />
-          <stop offset="100%" stopColor="#684AC3" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M12 1.5C12.35 7.45 16.55 11.65 22.5 12C16.55 12.35 12.35 16.55 12 22.5C11.65 16.55 7.45 12.35 1.5 12C7.45 11.65 11.65 7.45 12 1.5Z"
-        fill={`url(#${gradientId})`}
-      />
-    </svg>
-  );
-};
 
 interface NavbarProps {
   currentPath: string;
@@ -303,18 +279,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
             </a>
           </nav>
 
-          {/* Zone 3: Action Buttons + Signed-in User Avatar Dropdown */}
+          {/* Zone 3: Action Button + Signed-in User Avatar Dropdown */}
           <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-            <a
-              href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
-              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.FREE_AI_CERTIFICATE)}
-              aria-current={currentPath === ROUTE_PATHS.FREE_AI_CERTIFICATE ? 'page' : undefined}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-[13px] font-normal tracking-[-0.01em] text-[#141414] bg-white hover:bg-[#f7f4ff] active:bg-[#efe9ff] border-[1.5px] border-[#744CBF] rounded-[10px] transition-colors whitespace-nowrap shrink-0 shadow-sm subtle-lift cursor-pointer"
-            >
-              <AiReadySparkleIcon />
-              <span>Become AI ready</span>
-            </a>
-
             <button
               type="button"
               onClick={onOpenConsultation}
@@ -515,16 +481,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate, onOpenC
           )}
 
           <div className="pt-3 border-t border-[#232630] flex flex-col gap-2.5">
-            <a
-              href={ROUTE_PATHS.FREE_AI_CERTIFICATE}
-              onClick={(e) => handleLinkClick(e, ROUTE_PATHS.FREE_AI_CERTIFICATE)}
-              aria-current={currentPath === ROUTE_PATHS.FREE_AI_CERTIFICATE ? 'page' : undefined}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-normal tracking-[-0.01em] text-[#141414] bg-white hover:bg-[#f7f4ff] active:bg-[#efe9ff] border-[1.5px] border-[#744CBF] rounded-[10px] transition-colors"
-            >
-              <AiReadySparkleIcon />
-              <span>Become AI ready</span>
-            </a>
-
             <button
               type="button"
               onClick={() => {
